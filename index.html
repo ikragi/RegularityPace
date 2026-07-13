@@ -9,35 +9,70 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
   * { box-sizing: border-box; }
+  :root {
+    --bg: #f2f2ef;
+    --card-bg: #fff;
+    --card-border: #ddd;
+    --text: #1a1a1a;
+    --text-secondary: #555;
+    --text-muted: #666;
+    --text-hint: #888;
+    --input-border: #ccc;
+    --btn-border: #999;
+    --btn-bg: #fff;
+    --danger: #b3261e;
+    --table-border: #eee;
+    --table-header-border: #999;
+    --spinner-track: #ccc;
+  }
+  html.dark {
+    --bg: #17181a;
+    --card-bg: #222327;
+    --card-border: #35363c;
+    --text: #ececec;
+    --text-secondary: #b3b3b8;
+    --text-muted: #9a9a9f;
+    --text-hint: #82828a;
+    --input-border: #45464c;
+    --btn-border: #55565c;
+    --btn-bg: #2a2b2f;
+    --danger: #ff7a70;
+    --table-border: #2c2d31;
+    --table-header-border: #55565c;
+    --spinner-track: #45464c;
+  }
   body {
     font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-    background: #f2f2ef;
-    color: #1a1a1a;
+    background: var(--bg);
+    color: var(--text);
     margin: 0;
     padding: 16px;
     line-height: 1.5;
+    transition: background 0.2s, color 0.2s;
   }
   .page-wrap {
     max-width: 720px;
     margin: 0 auto;
   }
   h1 { font-size: 20px; margin: 0 0 4px; text-align: center; }
-  .subtitle { color: #666; font-size: 13px; margin-bottom: 20px; }
+  .subtitle { color: var(--text-muted); font-size: 13px; margin-bottom: 20px; }
   .card {
-    background: #fff;
-    border: 1px solid #ddd;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
     border-radius: 10px;
     padding: 14px 16px;
     margin-bottom: 14px;
   }
   .row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; align-items: center; }
-  label { font-size: 13px; color: #555; display: block; margin-bottom: 3px; }
+  label { font-size: 13px; color: var(--text-secondary); display: block; margin-bottom: 3px; }
   input[type=text], input[type=time], input[type=number], select, textarea {
     font-size: 15px;
     padding: 8px 10px;
-    border: 1px solid #ccc;
+    border: 1px solid var(--input-border);
     border-radius: 6px;
     width: 100%;
+    background: var(--card-bg);
+    color: var(--text);
   }
   textarea { font-family: ui-monospace, monospace; font-size: 13px; min-height: 90px; resize: vertical; }
   .field { flex: 1; min-width: 140px; }
@@ -46,38 +81,40 @@
     font-size: 14px;
     padding: 9px 14px;
     border-radius: 6px;
-    border: 1px solid #999;
-    background: #fff;
+    border: 1px solid var(--btn-border);
+    background: var(--btn-bg);
+    color: var(--text);
     cursor: pointer;
   }
   button:active { transform: scale(0.98); }
   .btn-primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
-  .btn-danger { color: #b3261e; border-color: #b3261e; background: #fff; }
+  html.dark .btn-primary { background: #ececec; color: #17181a; border-color: #ececec; }
+  .btn-danger { color: var(--danger); border-color: var(--danger); background: var(--btn-bg); }
   .btn-small { padding: 5px 9px; font-size: 12px; }
   .tramo-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
   .tramo-title { font-weight: 600; font-size: 15px; }
-  .preview { font-size: 12px; color: #666; margin-top: 6px; }
+  .preview { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
   .actions { display: flex; gap: 10px; margin: 18px 0; flex-wrap: wrap; justify-content: center; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 4px; }
-  th, td { padding: 5px 8px; text-align: right; border-bottom: 1px solid #eee; }
+  th, td { padding: 5px 8px; text-align: right; border-bottom: 1px solid var(--table-border); }
   th:first-child, td:first-child { text-align: left; }
-  th { color: #555; font-weight: 600; border-bottom: 1px solid #999; }
-  .output-tramo { background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
+  th { color: var(--text-secondary); font-weight: 600; border-bottom: 1px solid var(--table-header-border); }
+  .output-tramo { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
   .output-tramo h2 { font-size: 16px; margin: 0 0 8px; }
   .two-col { display: flex; gap: 20px; align-items: flex-start; }
   .two-col table { flex: 1; min-width: 0; }
-  .hl-row td { background: #ffe680; font-weight: 700; }
+  .hl-row td { background: #ffe680; color: #1a1a1a; font-weight: 700; }
   @media screen and (max-width: 480px) {
     .two-col { flex-direction: column; }
   }
-  .hint { font-size: 12px; color: #888; margin-top: 4px; }
-  .lang-row { display:flex; justify-content:flex-end; margin-bottom: 8px; }
-  .lang-row select { width: auto; padding: 6px 8px; font-size: 13px; }
+  .hint { font-size: 12px; color: var(--text-hint); margin-top: 4px; }
+  .top-row { display:flex; justify-content:space-between; align-items:center; margin-bottom: 8px; }
+  .top-row select { width: auto; padding: 6px 8px; font-size: 13px; }
   .spinner {
     display: inline-block;
     width: 14px; height: 14px;
-    border: 2px solid #ccc;
-    border-top-color: #1a1a1a;
+    border: 2px solid var(--spinner-track);
+    border-top-color: var(--text);
     border-radius: 50%;
     animation: spin 0.7s linear infinite;
     vertical-align: middle;
@@ -85,8 +122,45 @@
   }
   @keyframes spin { to { transform: rotate(360deg); } }
   .status-line { display: flex; align-items: center; }
-  .review-item { border-top: 1px solid #eee; padding: 10px 0; }
+  .review-item { border-top: 1px solid var(--table-border); padding: 10px 0; }
   .review-item:first-child { border-top: none; }
+
+  .switch { position: relative; display: inline-block; width: 40px; height: 22px; flex: none; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; inset: 0; background-color: var(--spinner-track); transition: 0.2s; border-radius: 22px; cursor: pointer; }
+  .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background-color: #fff; transition: 0.2s; border-radius: 50%; }
+  .switch input:checked + .slider { background-color: #1a1a1a; }
+  html.dark .switch input:checked + .slider { background-color: #ececec; }
+  html.dark .switch input:checked + .slider:before { background-color: #17181a; }
+  .switch input:checked + .slider:before { transform: translateX(18px); }
+  .theme-toggle-wrap { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-secondary); }
+
+  .cabin-overlay {
+    position: fixed; inset: 0; z-index: 1000;
+    background: var(--bg); color: var(--text);
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: clamp(6px, 1.6vh, 16px); padding: 12px; text-align: center;
+    overflow-y: auto;
+  }
+  .cabin-top { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-shrink: 0; }
+  .cabin-top select { max-width: 38vw; }
+  .cabin-clock-small { font-size: 13px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .cabin-label { font-size: 11px; color: var(--text-secondary); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 2px; }
+  .cabin-row-pair { display: flex; gap: clamp(14px, 4vw, 30px); align-items: flex-end; justify-content: center; flex-wrap: wrap; }
+  .cabin-value-mid { font-size: clamp(26px, 7vw, 56px); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+  .cabin-value-small { font-size: clamp(18px, 4.5vw, 34px); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; color: var(--text-secondary); }
+  .cabin-value-huge { font-size: clamp(34px, 10vw, 76px); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+  .cabin-arrow { font-size: clamp(20px, 5vw, 40px); color: var(--text-secondary); }
+  .cabin-hint { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+  .cabin-dist-row { text-align: center; }
+  .cabin-dist-value { font-size: clamp(22px, 5vw, 40px); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .cabin-speed-row { display: flex; align-items: center; gap: clamp(10px, 3vw, 18px); justify-content: center; flex-wrap: wrap; }
+  .cabin-next { font-size: 15px; color: var(--text-secondary); max-width: 90%; }
+  .cabin-flash { filter: invert(1); }
+  .cabin-rotate-hint { font-size: 12px; color: var(--text-secondary); flex-shrink: 0; display: none; }
+  @media screen and (orientation: portrait) {
+    .cabin-rotate-hint { display: block !important; }
+  }
 
   @media print {
     body { background: #fff; padding: 0; }
@@ -102,7 +176,14 @@
 <body>
 <div class="page-wrap">
 
-<div class="lang-row no-print">
+<div class="top-row no-print">
+  <label class="theme-toggle-wrap">
+    <span class="switch">
+      <input type="checkbox" id="darkToggle">
+      <span class="slider"></span>
+    </span>
+    <span id="txt_darkLabel"></span>
+  </label>
   <select id="langSelect">
     <option value="es">Castellano</option>
     <option value="eu">Euskara</option>
@@ -140,6 +221,15 @@
     </div>
   </div>
   <div class="hint" id="txt_rallyHint"></div>
+  <div class="row" style="margin-top:8px;">
+    <div class="field field-sm" style="flex:0 0 auto;">
+      <button id="exportRally"></button>
+    </div>
+    <div class="field field-sm" style="flex:0 0 auto;">
+      <label for="importRallyInput" id="importRallyLabel" style="display:inline-block; padding:9px 14px; border:1px solid var(--btn-border); border-radius:6px; cursor:pointer; background:var(--btn-bg); font-size:14px; color:var(--text); margin:0;"></label>
+      <input type="file" id="importRallyInput" accept="application/json" style="display:none;">
+    </div>
+  </div>
 </div>
 
 <div class="card no-print">
@@ -172,6 +262,7 @@
   <button class="btn-primary" id="addTramo"></button>
   <button id="genBtn"></button>
   <button id="printBtn"></button>
+  <button id="cabinBtn"></button>
 </div>
 <div class="status-line no-print" style="justify-content:center; margin-bottom:10px;">
   <span class="spinner" id="genSpinner" style="display:none;"></span>
@@ -179,6 +270,61 @@
 </div>
 
 <div id="output"></div>
+
+<div id="cabinView" class="cabin-overlay no-print" style="display:none;">
+  <div class="cabin-top">
+    <select id="cabinTramoSelect"></select>
+    <span class="cabin-clock-small" id="cabinClockSmall">--:--:--</span>
+    <button id="cabinClose" class="btn-danger" style="font-size:16px; padding:10px 18px;"></button>
+  </div>
+  <div class="cabin-rotate-hint" id="cabinRotateHint" style="display:none;"></div>
+
+  <div id="cabinStartRow" style="display:none;">
+    <button class="btn-primary" id="cabinSetStart"></button>
+  </div>
+
+  <div class="cabin-row-pair" id="cabinRow100">
+    <div>
+      <div class="cabin-label" id="txt_cabinCheckpointCountdownLabel"></div>
+      <div class="cabin-value-mid" id="cabinCountdown100">--:--:--</div>
+    </div>
+    <div>
+      <div class="cabin-label" id="txt_cabinCheckpointTimeLabel"></div>
+      <div class="cabin-value-mid" id="cabinTargetTime100">--:--:--</div>
+    </div>
+  </div>
+
+  <div class="cabin-dist-row" id="cabinDistRow">
+    <div class="cabin-label" id="txt_cabinDistLabel"></div>
+    <div class="cabin-dist-value" id="cabinDist">--</div>
+  </div>
+
+  <div class="cabin-speed-row" id="cabinSpeedRow">
+    <div>
+      <div class="cabin-label" id="txt_cabinVelLabel"></div>
+      <div class="cabin-value-small" id="cabinVel">--</div>
+    </div>
+    <div class="cabin-arrow">→</div>
+    <div>
+      <div class="cabin-label" id="txt_cabinNextVelLabel"></div>
+      <div class="cabin-value-huge" id="cabinVelNext">--</div>
+      <div class="cabin-hint" id="cabinVelNextParen"></div>
+    </div>
+  </div>
+
+  <div class="cabin-row-pair" id="cabinChangeRow">
+    <div>
+      <div class="cabin-label" id="txt_cabinDistRemainingLabel"></div>
+      <div class="cabin-value-mid" id="cabinDistRemaining">--</div>
+    </div>
+    <div>
+      <div class="cabin-label" id="txt_cabinChangeCountdownLabel"></div>
+      <div class="cabin-value-mid" id="cabinCountdownChange">--:--:--</div>
+    </div>
+  </div>
+
+  <div class="cabin-next" id="cabinNext"></div>
+</div>
 
 <script>
 const I18N = {
@@ -229,7 +375,27 @@ const I18N = {
     reviewTitle: "Revisa los tramos detectados antes de crearlos",
     reviewHint: "Comprueba la unidad de cada tramo: si la distancia total no cuadra con lo que sabes del rally, cambia Km ↔ Metros y verás cómo cambia el resultado al momento.",
     confirmReviewBtn: "Aceptar y crear tramos",
-    cancelReviewBtn: "Cancelar"
+    cancelReviewBtn: "Cancelar",
+    darkLabel: "Oscuro",
+    exportRally: "⬇ Exportar rally (.json)",
+    importRallyLabel: "⬆ Importar rally (.json)",
+    importError: (m) => "No se pudo importar el archivo (" + m + "). Comprueba que sea un .json exportado desde aquí.",
+    cabinBtn: "🏁 Modo cabina",
+    cabinNoTramos: "Añade al menos un tramo antes de abrir el modo cabina.",
+    cabinDistLabel: "Distancia actual",
+    cabinVelLabel: "Velocidad",
+    cabinSetStartBtn: "Marcar salida ahora",
+    cabinFinished: "Tramo terminado",
+    cabinNext: (dist, time) => "Próximo cambio en el km " + dist + " · en " + time,
+    cabinCloseBtn: "✕ Salir",
+    cabinCheckpointCountdownLabel: "Cuenta atrás 100 m",
+    cabinCheckpointTimeLabel: "Hora de paso (100 m)",
+    cabinNextVelLabel: "Siguiente media",
+    cabinVelNextParen: (distM) => "desde el km " + distM,
+    cabinEndOfStageParen: "fin de tramo",
+    cabinDistRemainingLabel: "Dist. restante cambio",
+    cabinChangeCountdownLabel: "Cuenta atrás cambio",
+    cabinRotateHint: "📱 Gira el móvil en horizontal para verlo mejor"
   },
   eu: {
     subtitle: "Erregulartasun rallien pasaera-denboren kalkulagailua. Itsatsi antolatzaileak emandako abiadura-taulak eta sortu aukeratutako tarte bakoitzeko pasaera-denborak, tarte bakoitzeko.",
@@ -278,7 +444,27 @@ const I18N = {
     reviewTitle: "Berrikusi antzemandako tarteak sortu aurretik",
     reviewHint: "Egiaztatu tarte bakoitzaren unitatea: distantzia guztira ez badator bat rallyari buruz dakizunarekin, aldatu Km ↔ Metro eta emaitza berehala aldatuko da.",
     confirmReviewBtn: "Onartu eta tarteak sortu",
-    cancelReviewBtn: "Utzi"
+    cancelReviewBtn: "Utzi",
+    darkLabel: "Iluna",
+    exportRally: "⬇ Rallya esportatu (.json)",
+    importRallyLabel: "⬆ Rallya inportatu (.json)",
+    importError: (m) => "Ezin izan da fitxategia inportatu (" + m + "). Egiaztatu hemendik esportatutako .json bat dela.",
+    cabinBtn: "🏁 Kabina modua",
+    cabinNoTramos: "Gehitu gutxienez tarte bat kabina modua ireki aurretik.",
+    cabinDistLabel: "Uneko distantzia",
+    cabinVelLabel: "Abiadura",
+    cabinSetStartBtn: "Irteera orain markatu",
+    cabinFinished: "Tartea amaituta",
+    cabinNext: (dist, time) => dist + " km-an aldaketa · " + time + " barru",
+    cabinCloseBtn: "✕ Irten",
+    cabinCheckpointCountdownLabel: "100 m-ra falta",
+    cabinCheckpointTimeLabel: "Pasatze-ordua (100 m)",
+    cabinNextVelLabel: "Hurrengo media",
+    cabinVelNextParen: (distM) => distM + " km-tik aurrera",
+    cabinEndOfStageParen: "tartearen amaiera",
+    cabinDistRemainingLabel: "Aldaketara falta",
+    cabinChangeCountdownLabel: "Aldaketa kontaketa",
+    cabinRotateHint: "📱 Biratu mugikorra horizontalean hobeto ikusteko"
   },
   fr: {
     subtitle: "Calculateur de temps de passage pour rallyes de régularité. Collez les tableaux de moyennes de l'organisateur et générez les temps de passage à l'intervalle choisi, pour chaque secteur.",
@@ -327,7 +513,27 @@ const I18N = {
     reviewTitle: "Vérifiez les secteurs détectés avant de les créer",
     reviewHint: "Vérifiez l'unité de chaque secteur : si la distance totale ne correspond pas à ce que vous savez du rallye, changez Km ↔ Mètres et le résultat se met à jour immédiatement.",
     confirmReviewBtn: "Valider et créer les secteurs",
-    cancelReviewBtn: "Annuler"
+    cancelReviewBtn: "Annuler",
+    darkLabel: "Sombre",
+    exportRally: "⬇ Exporter le rallye (.json)",
+    importRallyLabel: "⬆ Importer un rallye (.json)",
+    importError: (m) => "Impossible d'importer le fichier (" + m + "). Vérifiez qu'il s'agit d'un .json exporté depuis ici.",
+    cabinBtn: "🏁 Mode cabine",
+    cabinNoTramos: "Ajoutez au moins un secteur avant d'ouvrir le mode cabine.",
+    cabinDistLabel: "Distance actuelle",
+    cabinVelLabel: "Vitesse",
+    cabinSetStartBtn: "Marquer le départ maintenant",
+    cabinFinished: "Secteur terminé",
+    cabinNext: (dist, time) => "Prochain changement au km " + dist + " · dans " + time,
+    cabinCloseBtn: "✕ Quitter",
+    cabinCheckpointCountdownLabel: "Compte à rebours 100 m",
+    cabinCheckpointTimeLabel: "Heure de passage (100 m)",
+    cabinNextVelLabel: "Moyenne suivante",
+    cabinVelNextParen: (distM) => "à partir du km " + distM,
+    cabinEndOfStageParen: "fin du secteur",
+    cabinDistRemainingLabel: "Dist. restante changement",
+    cabinChangeCountdownLabel: "Compte à rebours changement",
+    cabinRotateHint: "📱 Tournez le téléphone en mode paysage pour mieux voir"
   },
   en: {
     subtitle: "Pass-time calculator for regularity rallies. Paste the organiser's average-speed tables and generate pass times at your chosen interval, per stage.",
@@ -376,7 +582,27 @@ const I18N = {
     reviewTitle: "Review the detected stages before creating them",
     reviewHint: "Check the unit for each stage: if the total distance doesn't match what you know about the rally, switch Km ↔ Metres and the result updates instantly.",
     confirmReviewBtn: "Confirm and create stages",
-    cancelReviewBtn: "Cancel"
+    cancelReviewBtn: "Cancel",
+    darkLabel: "Dark",
+    exportRally: "⬇ Export rally (.json)",
+    importRallyLabel: "⬆ Import rally (.json)",
+    importError: (m) => "Could not import the file (" + m + "). Check it's a .json exported from here.",
+    cabinBtn: "🏁 Cabin mode",
+    cabinNoTramos: "Add at least one stage before opening cabin mode.",
+    cabinDistLabel: "Current distance",
+    cabinVelLabel: "Speed",
+    cabinSetStartBtn: "Mark start now",
+    cabinFinished: "Stage finished",
+    cabinNext: (dist, time) => "Next change at km " + dist + " · in " + time,
+    cabinCloseBtn: "✕ Exit",
+    cabinCheckpointCountdownLabel: "Countdown to 100 m",
+    cabinCheckpointTimeLabel: "Pass time (100 m)",
+    cabinNextVelLabel: "Next average speed",
+    cabinVelNextParen: (distM) => "from km " + distM,
+    cabinEndOfStageParen: "end of stage",
+    cabinDistRemainingLabel: "Dist. remaining to change",
+    cabinChangeCountdownLabel: "Countdown to change",
+    cabinRotateHint: "📱 Rotate your phone to landscape for a better view"
   }
 };
 
@@ -412,6 +638,20 @@ function applyStaticTexts() {
   document.getElementById('addTramo').textContent = t('addTramo');
   document.getElementById('genBtn').textContent = t('genBtn');
   document.getElementById('printBtn').textContent = t('printBtn');
+  document.getElementById('txt_darkLabel').textContent = t('darkLabel');
+  document.getElementById('exportRally').textContent = t('exportRally');
+  document.getElementById('importRallyLabel').textContent = t('importRallyLabel');
+  document.getElementById('cabinBtn').textContent = t('cabinBtn');
+  document.getElementById('txt_cabinDistLabel').textContent = t('cabinDistLabel');
+  document.getElementById('txt_cabinVelLabel').textContent = t('cabinVelLabel');
+  document.getElementById('cabinSetStart').textContent = t('cabinSetStartBtn');
+  document.getElementById('cabinClose').textContent = t('cabinCloseBtn');
+  document.getElementById('txt_cabinCheckpointCountdownLabel').textContent = t('cabinCheckpointCountdownLabel');
+  document.getElementById('txt_cabinCheckpointTimeLabel').textContent = t('cabinCheckpointTimeLabel');
+  document.getElementById('txt_cabinNextVelLabel').textContent = t('cabinNextVelLabel');
+  document.getElementById('txt_cabinDistRemainingLabel').textContent = t('cabinDistRemainingLabel');
+  document.getElementById('txt_cabinChangeCountdownLabel').textContent = t('cabinChangeCountdownLabel');
+  document.getElementById('cabinRotateHint').textContent = t('cabinRotateHint');
   document.getElementById('langSelect').value = currentLang;
   refreshRalliesList();
 }
@@ -864,6 +1104,275 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   });
+}
+
+/* ---------- Dark mode ---------- */
+const THEME_KEY = 'regularidad_theme';
+function applyTheme(dark) {
+  document.documentElement.classList.toggle('dark', dark);
+  localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light');
+  document.getElementById('darkToggle').checked = dark;
+}
+(function initTheme() {
+  const saved = localStorage.getItem(THEME_KEY);
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  applyTheme(saved ? saved === 'dark' : prefersDark);
+})();
+document.getElementById('darkToggle').addEventListener('change', e => applyTheme(e.target.checked));
+
+/* ---------- Export / Import rally ---------- */
+document.getElementById('exportRally').addEventListener('click', () => {
+  const name = document.getElementById('rallyName').value.trim() || 'rally';
+  const payload = JSON.stringify({ name, tramos }, null, 2);
+  const blob = new Blob([payload], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name.replace(/[^a-z0-9_\-]+/gi, '_') + '.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById('importRallyInput').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const data = JSON.parse(text);
+    if (!data || !Array.isArray(data.tramos)) throw new Error('formato inválido');
+    tramos = data.tramos;
+    tramoCounter = tramos.reduce((max, tt) => Math.max(max, tt.id || 0), 0);
+    if (data.name) document.getElementById('rallyName').value = data.name;
+    renderTramos();
+    generar();
+  } catch (err) {
+    alert(t('importError', err.message));
+  }
+  e.target.value = '';
+});
+
+/* ---------- Cabin mode ---------- */
+let cabinInterval = null;
+let cabinTramoIndex = 0;
+
+function populateCabinSelect() {
+  const sel = document.getElementById('cabinTramoSelect');
+  const prev = cabinTramoIndex;
+  sel.innerHTML = tramos.map((tt, i) => `<option value="${i}">${tt.nombre}</option>`).join('');
+  cabinTramoIndex = prev < tramos.length ? prev : 0;
+  sel.value = cabinTramoIndex;
+}
+
+async function tryLockLandscape() {
+  try {
+    if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+      await document.documentElement.requestFullscreen().catch(() => {});
+    }
+    if (screen.orientation && screen.orientation.lock) {
+      await screen.orientation.lock('landscape').catch(() => {});
+    }
+  } catch (e) { /* not supported on this browser (e.g. iOS Safari) — the CSS hint covers it */ }
+}
+function releaseLandscapeLock() {
+  try {
+    if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+  } catch (e) {}
+  try {
+    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  } catch (e) {}
+}
+
+function openCabin() {
+  if (tramos.length === 0) { alert(t('cabinNoTramos')); return; }
+  populateCabinSelect();
+  cabinPrevRemainingSec = null;
+  document.getElementById('cabinView').style.display = 'flex';
+  updateCabin();
+  clearInterval(cabinInterval);
+  cabinInterval = setInterval(updateCabin, 500);
+  history.pushState({ cabin: true }, '');
+  tryLockLandscape();
+}
+function closeCabin() {
+  document.getElementById('cabinView').style.display = 'none';
+  clearInterval(cabinInterval);
+  releaseLandscapeLock();
+  if (history.state && history.state.cabin) history.back();
+}
+window.addEventListener('popstate', () => {
+  if (document.getElementById('cabinView').style.display !== 'none') {
+    document.getElementById('cabinView').style.display = 'none';
+    clearInterval(cabinInterval);
+    releaseLandscapeLock();
+  }
+});
+document.getElementById('cabinBtn').addEventListener('click', openCabin);
+document.getElementById('cabinClose').addEventListener('click', closeCabin);
+document.getElementById('cabinTramoSelect').addEventListener('change', e => {
+  cabinTramoIndex = +e.target.value;
+  updateCabin();
+});
+document.getElementById('cabinSetStart').addEventListener('click', () => {
+  const tr = tramos[cabinTramoIndex];
+  if (!tr) return;
+  const now = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  tr.horaSalida = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  renderTramos();
+  updateCabin();
+});
+
+function formatClockFromSeconds(totalSeconds) {
+  totalSeconds = ((Math.round(totalSeconds) % 86400) + 86400) % 86400;
+  const h = Math.floor(totalSeconds / 3600);
+  const m = Math.floor((totalSeconds % 3600) / 60);
+  const s = Math.floor(totalSeconds % 60);
+  const pad = n => String(n).padStart(2, '0');
+  return `${pad(h)}:${pad(m)}:${pad(s)}`;
+}
+
+let cabinPrevRemainingSec = null;
+
+function triggerCabinFlash() {
+  const el = document.getElementById('cabinView');
+  el.classList.add('cabin-flash');
+  setTimeout(() => el.classList.remove('cabin-flash'), 220);
+}
+
+function updateCabin() {
+  const now = new Date();
+  document.getElementById('cabinClockSmall').textContent = now.toLocaleTimeString(undefined, { hour12: false });
+
+  const tr = tramos[cabinTramoIndex];
+  const startRow = document.getElementById('cabinStartRow');
+  const row100 = document.getElementById('cabinRow100');
+  const distRow = document.getElementById('cabinDistRow');
+  const speedRow = document.getElementById('cabinSpeedRow');
+  const changeRow = document.getElementById('cabinChangeRow');
+  const nextEl = document.getElementById('cabinNext');
+  if (!tr) return;
+
+  if (!tr.horaSalida) {
+    startRow.style.display = 'block';
+    row100.style.display = 'none';
+    distRow.style.display = 'none';
+    speedRow.style.display = 'none';
+    changeRow.style.display = 'none';
+    nextEl.textContent = '';
+    cabinPrevRemainingSec = null;
+    return;
+  }
+  startRow.style.display = 'none';
+  row100.style.display = 'flex';
+  distRow.style.display = 'block';
+  speedRow.style.display = 'flex';
+  changeRow.style.display = 'flex';
+
+  const segs = parseSegmentos(tr.texto, tr.unidad);
+  if (segs.length === 0) {
+    document.getElementById('cabinDist').textContent = '--';
+    document.getElementById('cabinVel').textContent = '--';
+    document.getElementById('cabinVelNext').textContent = '--';
+    document.getElementById('cabinVelNextParen').textContent = '';
+    document.getElementById('cabinCountdown100').textContent = '--:--:--';
+    document.getElementById('cabinTargetTime100').textContent = '--:--:--';
+    document.getElementById('cabinDistRemaining').textContent = '--';
+    document.getElementById('cabinCountdownChange').textContent = '--:--:--';
+    nextEl.textContent = '';
+    cabinPrevRemainingSec = null;
+    return;
+  }
+
+  const p = tr.horaSalida.split(':').map(Number);
+  const startSeconds = (p[0] || 0) * 3600 + (p[1] || 0) * 60 + (p[2] || 0);
+  const nowSeconds = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+  let elapsed = nowSeconds - startSeconds;
+  if (elapsed < 0) elapsed += 24 * 3600;
+
+  let cumTimeAtStart = [];
+  let acc = 0;
+  segs.forEach(s => {
+    cumTimeAtStart.push(acc);
+    acc += ((s.hasta - s.desde) / s.vel) * 3600;
+  });
+
+  function timeAtKm(km) {
+    let i = segs.findIndex(seg => km >= seg.desde - 1e-9 && km <= seg.hasta + 1e-9);
+    if (i === -1) i = segs.length - 1;
+    const seg = segs[i];
+    return cumTimeAtStart[i] + ((km - seg.desde) / seg.vel) * 3600;
+  }
+
+  const totalKm = segs[segs.length - 1].hasta;
+  const finished = elapsed >= acc;
+
+  let idx = segs.length - 1;
+  for (let i = 0; i < segs.length; i++) {
+    const segEnd = cumTimeAtStart[i] + ((segs[i].hasta - segs[i].desde) / segs[i].vel) * 3600;
+    if (elapsed <= segEnd) { idx = i; break; }
+  }
+  const s = segs[idx];
+  const tInSeg = Math.max(0, elapsed - cumTimeAtStart[idx]);
+  let distKm = finished ? totalKm : s.desde + (tInSeg / 3600) * s.vel;
+
+  document.getElementById('cabinDist').textContent = distKm.toFixed(3) + ' km';
+
+  // --- Row 1: countdown & pass time for the next round 100 m mark ---
+  const intervalM = parseFloat(document.getElementById('intervalo').value) || 100;
+  let nextCheckpointM = Math.ceil((distKm * 1000 - 1e-6) / intervalM) * intervalM;
+  if (nextCheckpointM <= Math.round(distKm * 1000)) nextCheckpointM += intervalM;
+  const totalM = totalKm * 1000;
+  if (nextCheckpointM > totalM) nextCheckpointM = totalM;
+  const checkpointTimeSec = timeAtKm(nextCheckpointM / 1000);
+  const checkpointRemainingSec = Math.max(0, checkpointTimeSec - elapsed);
+
+  document.getElementById('cabinCountdown100').textContent = formatClockFromSeconds(checkpointRemainingSec).replace(/^00:/, '');
+  document.getElementById('cabinTargetTime100').textContent = formatClockFromSeconds(startSeconds + checkpointTimeSec);
+
+  if (finished) {
+    document.getElementById('cabinVel').textContent = '--';
+    document.getElementById('cabinVelNext').textContent = '--';
+    document.getElementById('cabinVelNextParen').textContent = '';
+    document.getElementById('cabinDistRemaining').textContent = '--';
+    document.getElementById('cabinCountdownChange').textContent = '00:00:00';
+    nextEl.textContent = t('cabinFinished');
+    cabinPrevRemainingSec = null;
+    return;
+  }
+  nextEl.textContent = '';
+
+  // --- Row 3: current speed (smaller) vs next speed (bigger) ---
+  document.getElementById('cabinVel').textContent = s.vel.toFixed(2) + ' km/h';
+
+  const isLastSeg = idx === segs.length - 1;
+  const changeDistM = Math.round(s.hasta * 1000);
+  const velNextEl = document.getElementById('cabinVelNext');
+  const velNextParenEl = document.getElementById('cabinVelNextParen');
+  if (isLastSeg) {
+    velNextEl.textContent = '--';
+    velNextParenEl.textContent = t('cabinEndOfStageParen');
+  } else {
+    velNextEl.textContent = segs[idx + 1].vel.toFixed(2) + ' km/h';
+    velNextParenEl.textContent = '(' + t('cabinVelNextParen', changeDistM.toLocaleString()) + ')';
+  }
+
+  // --- Row 4: distance & countdown remaining until that change point ---
+  const changeTimeSec = cumTimeAtStart[idx] + ((s.hasta - s.desde) / s.vel) * 3600;
+  const remainingSec = Math.max(0, changeTimeSec - elapsed);
+  const distRemainingM = Math.max(0, changeDistM - Math.round(distKm * 1000));
+
+  document.getElementById('cabinDistRemaining').textContent = distRemainingM.toLocaleString() + ' m';
+  document.getElementById('cabinCountdownChange').textContent = formatClockFromSeconds(remainingSec).replace(/^00:/, '');
+
+  // --- Flash alert at 3, 2, 1 seconds before the speed change ---
+  if (cabinPrevRemainingSec !== null) {
+    [3, 2, 1].forEach(th => {
+      if (cabinPrevRemainingSec > th && remainingSec <= th) triggerCabinFlash();
+    });
+  }
+  cabinPrevRemainingSec = remainingSec;
 }
 </script>
 
