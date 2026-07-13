@@ -64,6 +64,12 @@
   th { color: #555; font-weight: 600; border-bottom: 1px solid #999; }
   .output-tramo { background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
   .output-tramo h2 { font-size: 16px; margin: 0 0 8px; }
+  .two-col { display: flex; gap: 20px; align-items: flex-start; }
+  .two-col table { flex: 1; min-width: 0; }
+  .hl-row td { background: #ffe680; font-weight: 700; }
+  @media screen and (max-width: 480px) {
+    .two-col { flex-direction: column; }
+  }
   .hint { font-size: 12px; color: #888; margin-top: 4px; }
   .lang-row { display:flex; justify-content:flex-end; margin-bottom: 8px; }
   .lang-row select { width: auto; padding: 6px 8px; font-size: 13px; }
@@ -569,21 +575,51 @@ function generar() {
       const distKm = d / 1000;
       const idx = findSegIndex(distKm);
       const tSec = timeAt(distKm);
-      rowParts.push({ distM: d, vel: segs[idx].vel, tSec });
+      rowParts.push({ distM: d, vel: segs[idx].vel, tSec, hl: false });
       d += intervaloM;
     }
-    rowParts.push({ distM: totalM, vel: segs[segs.length - 1].vel, tSec: acc });
+    rowParts.push({ distM: totalM, vel: segs[segs.length - 1].vel, tSec: acc, hl: false });
 
-    const rowsHtml = rowParts.map(r => {
-      let row = `<tr><td>${r.distM.toLocaleString()}</td><td>${r.vel}</td><td>${fmtTime(r.tSec, dec)}</td>`;
+    // Exact speed-change points (may fall between regular checkpoints) — these are the
+    // precise distances the driver needs, since that's usually where a sign/junction is.
+    const boundaryParts = segs.slice(0, -1).map((s, idx) => ({
+      distM: s.hasta * 1000,
+      vel: segs[idx + 1].vel,
+      tSec: timeAt(s.hasta),
+      hl: true
+    }));
+
+    const merged = rowParts.concat(boundaryParts).sort((a, b) => a.distM - b.distM);
+    const rows = [];
+    merged.forEach(pt => {
+      const last = rows[rows.length - 1];
+      if (last && Math.abs(last.distM - pt.distM) < 0.05) {
+        // Same physical point — keep it, but let the boundary flag/speed win.
+        if (pt.hl) { last.hl = true; last.vel = pt.vel; last.tSec = pt.tSec; }
+      } else {
+        rows.push({ ...pt });
+      }
+    });
+
+    function buildRowHtml(r) {
+      const cls = r.hl ? ' class="hl-row"' : '';
+      const distCell = r.hl ? `<u>${r.distM.toLocaleString()}</u>` : r.distM.toLocaleString();
+      let row = `<tr${cls}><td>${distCell}</td><td>${r.vel}</td><td>${fmtTime(r.tSec, dec)}</td>`;
       if (startSeconds !== null) row += `<td>${fmtTime(startSeconds + r.tSec, dec)}</td>`;
       return row + '</tr>';
-    }).join('');
+    }
+
+    const headHtml = '<thead><tr><th>' + t('colDistancia') + '</th><th>' + t('colMedia') + '</th><th>' + t('colTiempoTramo') + '</th>' + (startSeconds !== null ? '<th>' + t('colHoraReal') + '</th>' : '') + '</tr></thead>';
+
+    const mid = Math.ceil(rows.length / 2);
+    const col1 = rows.slice(0, mid).map(buildRowHtml).join('');
+    const col2 = rows.slice(mid).map(buildRowHtml).join('');
 
     let tramoHtml = `<div class="output-tramo"><h2>${tr.nombre}${tr.horaSalida ? t('salidaSuffix') + tr.horaSalida : ''}</h2>`;
-    tramoHtml += '<table><thead><tr><th>' + t('colDistancia') + '</th><th>' + t('colMedia') + '</th><th>' + t('colTiempoTramo') + '</th>' + (startSeconds !== null ? '<th>' + t('colHoraReal') + '</th>' : '') + '</tr></thead><tbody>';
-    tramoHtml += rowsHtml;
-    tramoHtml += '</tbody></table></div>';
+    tramoHtml += '<div class="two-col">';
+    tramoHtml += `<table>${headHtml}<tbody>${col1}</tbody></table>`;
+    if (col2) tramoHtml += `<table>${headHtml}<tbody>${col2}</tbody></table>`;
+    tramoHtml += '</div></div>';
     htmlParts.push(tramoHtml);
   });
 
