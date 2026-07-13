@@ -17,7 +17,11 @@
     padding: 16px;
     line-height: 1.5;
   }
-  h1 { font-size: 20px; margin: 0 0 4px; }
+  .page-wrap {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  h1 { font-size: 20px; margin: 0 0 4px; text-align: center; }
   .subtitle { color: #666; font-size: 13px; margin-bottom: 20px; }
   .card {
     background: #fff;
@@ -53,7 +57,7 @@
   .tramo-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
   .tramo-title { font-weight: 600; font-size: 15px; }
   .preview { font-size: 12px; color: #666; margin-top: 6px; }
-  .actions { display: flex; gap: 10px; margin: 18px 0; flex-wrap: wrap; }
+  .actions { display: flex; gap: 10px; margin: 18px 0; flex-wrap: wrap; justify-content: center; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 4px; }
   th, td { padding: 5px 8px; text-align: right; border-bottom: 1px solid #eee; }
   th:first-child, td:first-child { text-align: left; }
@@ -63,9 +67,24 @@
   .hint { font-size: 12px; color: #888; margin-top: 4px; }
   .lang-row { display:flex; justify-content:flex-end; margin-bottom: 8px; }
   .lang-row select { width: auto; padding: 6px 8px; font-size: 13px; }
+  .spinner {
+    display: inline-block;
+    width: 14px; height: 14px;
+    border: 2px solid #ccc;
+    border-top-color: #1a1a1a;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .status-line { display: flex; align-items: center; }
+  .review-item { border-top: 1px solid #eee; padding: 10px 0; }
+  .review-item:first-child { border-top: none; }
 
   @media print {
     body { background: #fff; padding: 0; }
+    .page-wrap { max-width: none; }
     .no-print { display: none !important; }
     .output-tramo { border: none; page-break-after: always; padding: 0; }
     .output-tramo:last-child { page-break-after: auto; }
@@ -75,6 +94,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body>
+<div class="page-wrap">
 
 <div class="lang-row no-print">
   <select id="langSelect">
@@ -119,8 +139,10 @@
 <div class="card no-print">
   <label id="txt_pdfLabel"></label>
   <input type="file" id="pdfInput" accept="application/pdf">
-  <div class="hint" id="pdfStatus"></div>
+  <div class="hint status-line"><span class="spinner" id="pdfSpinner" style="display:none;"></span><span id="pdfStatus"></span></div>
 </div>
+
+<div id="reviewContainer"></div>
 
 <div class="card no-print">
   <div class="row">
@@ -144,6 +166,10 @@
   <button class="btn-primary" id="addTramo"></button>
   <button id="genBtn"></button>
   <button id="printBtn"></button>
+</div>
+<div class="status-line no-print" style="justify-content:center; margin-bottom:10px;">
+  <span class="spinner" id="genSpinner" style="display:none;"></span>
+  <span id="genStatus" style="font-size:12px; color:#888;"></span>
 </div>
 
 <div id="output"></div>
@@ -178,6 +204,7 @@ const I18N = {
     unidadLabel: "Unidad de la tabla pegada",
     unidadKm: "Km",
     unidadM: "Metros",
+    tramoNameLabel: "Nombre del tramo",
     pegarLabel: "Pega aquí las filas Desde / Hasta / Velocidad (tal cual del PDF)",
     pegarPlaceholder: "Ej:\n0,000 15,750 49,90\n15,750 16,200 40,00",
     previewDetected: (n, km) => n + " sub-tramos detectados · distancia total " + km + " km",
@@ -190,7 +217,13 @@ const I18N = {
     colMedia: "Media (km/h)",
     colTiempoTramo: "Tiempo tramo",
     colHoraReal: "Hora real",
-    salidaSuffix: " — salida "
+    salidaSuffix: " — salida ",
+    tooManyCheckpoints: (km) => "Este tramo saldría con " + km + " km de distancia total — parece un error de unidad (¿metros marcados como km, o al revés?). Revisa la unidad y los datos pegados antes de generar la tabla.",
+    calculando: "Calculando...",
+    reviewTitle: "Revisa los tramos detectados antes de crearlos",
+    reviewHint: "Comprueba la unidad de cada tramo: si la distancia total no cuadra con lo que sabes del rally, cambia Km ↔ Metros y verás cómo cambia el resultado al momento.",
+    confirmReviewBtn: "Aceptar y crear tramos",
+    cancelReviewBtn: "Cancelar"
   },
   eu: {
     subtitle: "Erregulartasun rallien pasaera-denboren kalkulagailua. Itsatsi antolatzaileak emandako abiadura-taulak eta sortu aukeratutako tarte bakoitzeko pasaera-denborak, tarte bakoitzeko.",
@@ -220,6 +253,7 @@ const I18N = {
     unidadLabel: "Itsatsitako taularen unitatea",
     unidadKm: "Km",
     unidadM: "Metro",
+    tramoNameLabel: "Tartearen izena",
     pegarLabel: "Itsatsi hemen Hasi / Amaitu / Abiadura lerroak (PDFean bezala)",
     pegarPlaceholder: "Adib:\n0,000 15,750 49,90\n15,750 16,200 40,00",
     previewDetected: (n, km) => n + " azpi-tarte antzemanda · guztizko distantzia " + km + " km",
@@ -232,7 +266,13 @@ const I18N = {
     colMedia: "Media (km/h)",
     colTiempoTramo: "Tartearen denbora",
     colHoraReal: "Ordu erreala",
-    salidaSuffix: " — irteera "
+    salidaSuffix: " — irteera ",
+    tooManyCheckpoints: (km) => "Tarte honek " + km + " km-ko distantzia guztira izango luke — badirudi unitate-akats bat dela (metroak km bezala jarrita, edo alderantziz?). Egiaztatu unitatea eta itsatsitako datuak taula sortu aurretik.",
+    calculando: "Kalkulatzen...",
+    reviewTitle: "Berrikusi antzemandako tarteak sortu aurretik",
+    reviewHint: "Egiaztatu tarte bakoitzaren unitatea: distantzia guztira ez badator bat rallyari buruz dakizunarekin, aldatu Km ↔ Metro eta emaitza berehala aldatuko da.",
+    confirmReviewBtn: "Onartu eta tarteak sortu",
+    cancelReviewBtn: "Utzi"
   },
   fr: {
     subtitle: "Calculateur de temps de passage pour rallyes de régularité. Collez les tableaux de moyennes de l'organisateur et générez les temps de passage à l'intervalle choisi, pour chaque secteur.",
@@ -262,6 +302,7 @@ const I18N = {
     unidadLabel: "Unité du tableau collé",
     unidadKm: "Km",
     unidadM: "Mètres",
+    tramoNameLabel: "Nom du secteur",
     pegarLabel: "Collez ici les lignes Départ / Arrivée / Vitesse (telles quelles du PDF)",
     pegarPlaceholder: "Ex :\n0,000 15,750 49,90\n15,750 16,200 40,00",
     previewDetected: (n, km) => n + " sous-secteur(s) détecté(s) · distance totale " + km + " km",
@@ -274,7 +315,13 @@ const I18N = {
     colMedia: "Moyenne (km/h)",
     colTiempoTramo: "Temps du secteur",
     colHoraReal: "Heure réelle",
-    salidaSuffix: " — départ "
+    salidaSuffix: " — départ ",
+    tooManyCheckpoints: (km) => "Ce secteur donnerait " + km + " km de distance totale — cela ressemble à une erreur d'unité (mètres marqués comme km, ou l'inverse ?). Vérifiez l'unité et les données collées avant de générer le tableau.",
+    calculando: "Calcul en cours...",
+    reviewTitle: "Vérifiez les secteurs détectés avant de les créer",
+    reviewHint: "Vérifiez l'unité de chaque secteur : si la distance totale ne correspond pas à ce que vous savez du rallye, changez Km ↔ Mètres et le résultat se met à jour immédiatement.",
+    confirmReviewBtn: "Valider et créer les secteurs",
+    cancelReviewBtn: "Annuler"
   },
   en: {
     subtitle: "Pass-time calculator for regularity rallies. Paste the organiser's average-speed tables and generate pass times at your chosen interval, per stage.",
@@ -304,6 +351,7 @@ const I18N = {
     unidadLabel: "Unit of the pasted table",
     unidadKm: "Km",
     unidadM: "Metres",
+    tramoNameLabel: "Stage name",
     pegarLabel: "Paste the From / To / Speed rows here (as in the PDF)",
     pegarPlaceholder: "E.g.:\n0.000 15.750 49.90\n15.750 16.200 40.00",
     previewDetected: (n, km) => n + " sub-stage(s) detected · total distance " + km + " km",
@@ -316,7 +364,13 @@ const I18N = {
     colMedia: "Average (km/h)",
     colTiempoTramo: "Stage time",
     colHoraReal: "Real time",
-    salidaSuffix: " — start "
+    salidaSuffix: " — start ",
+    tooManyCheckpoints: (km) => "This stage would come out to " + km + " km total distance — that looks like a unit mismatch (metres marked as km, or the other way round?). Check the unit and the pasted data before generating the table.",
+    calculando: "Calculating...",
+    reviewTitle: "Review the detected stages before creating them",
+    reviewHint: "Check the unit for each stage: if the total distance doesn't match what you know about the rally, switch Km ↔ Metres and the result updates instantly.",
+    confirmReviewBtn: "Confirm and create stages",
+    cancelReviewBtn: "Cancel"
   }
 };
 
@@ -387,6 +441,16 @@ function parseSegmentos(texto, unidad) {
   return segmentos;
 }
 
+function updatePreview(i) {
+  const t2 = tramos[i];
+  if (!t2) return;
+  const el = document.getElementById('preview-' + i);
+  if (!el) return;
+  const segs = parseSegmentos(t2.texto, t2.unidad);
+  const totalKm = segs.length ? segs[segs.length - 1].hasta : 0;
+  el.textContent = segs.length ? t('previewDetected', segs.length, totalKm.toFixed(3)) : t('previewNone');
+}
+
 function renderTramos() {
   const cont = document.getElementById('tramosContainer');
   cont.innerHTML = '';
@@ -415,17 +479,19 @@ function renderTramos() {
       </div>
       <label>${t('pegarLabel')}</label>
       <textarea data-field="texto" data-i="${i}" placeholder="${t('pegarPlaceholder')}">${t2.texto}</textarea>
-      <div class="preview">${segs.length ? t('previewDetected', segs.length, totalKm.toFixed(3)) : t('previewNone')}</div>
+      <div class="preview" id="preview-${i}">${segs.length ? t('previewDetected', segs.length, totalKm.toFixed(3)) : t('previewNone')}</div>
     `;
     cont.appendChild(div);
   });
 
+  let debounceTimer = null;
   cont.querySelectorAll('[data-field]').forEach(el => {
     el.addEventListener('input', e => {
       const i = +e.target.dataset.i;
       tramos[i][e.target.dataset.field] = e.target.value;
       if (e.target.dataset.field === 'texto' || e.target.dataset.field === 'unidad') {
-        renderTramos();
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => updatePreview(i), 200);
       }
     });
   });
@@ -449,11 +515,13 @@ function fmtTime(totalSeconds, dec) {
   return `${sign}${pad(h)}:${pad(m)}:${sStr}`;
 }
 
+const MAX_CHECKPOINTS_PER_TRAMO = 5000;
+
 function generar() {
   const intervaloM = parseFloat(document.getElementById('intervalo').value) || 100;
   const dec = parseInt(document.getElementById('decimales').value);
   const out = document.getElementById('output');
-  out.innerHTML = '';
+  const htmlParts = [];
 
   tramos.forEach(tr => {
     const segs = parseSegmentos(tr.texto, tr.unidad);
@@ -470,51 +538,79 @@ function generar() {
     const totalKm = segs[segs.length - 1].hasta;
     const totalM = totalKm * 1000;
 
+    const estimatedCheckpoints = Math.ceil(totalM / intervaloM);
+    if (!isFinite(estimatedCheckpoints) || estimatedCheckpoints > MAX_CHECKPOINTS_PER_TRAMO) {
+      htmlParts.push(
+        `<div class="output-tramo"><h2>${tr.nombre}</h2>` +
+        `<p style="color:#b3261e;">${t('tooManyCheckpoints', totalKm.toFixed(3))}</p></div>`
+      );
+      return;
+    }
+
     let startSeconds = null;
     if (tr.horaSalida) {
       const p = tr.horaSalida.split(':').map(Number);
       startSeconds = (p[0] || 0) * 3600 + (p[1] || 0) * 60 + (p[2] || 0);
     }
 
-    function timeAt(distKm) {
+    function findSegIndex(distKm) {
       let idx = segs.findIndex(s => distKm >= s.desde - 1e-9 && distKm <= s.hasta + 1e-9);
-      if (idx === -1) idx = segs.length - 1;
+      return idx === -1 ? segs.length - 1 : idx;
+    }
+    function timeAt(distKm) {
+      const idx = findSegIndex(distKm);
       const s = segs[idx];
       return cumTimeAtStart[idx] + ((distKm - s.desde) / s.vel) * 3600;
     }
 
-    const rows = [];
+    const rowParts = [];
     let d = 0;
     while (d < totalM - 1e-6) {
       const distKm = d / 1000;
+      const idx = findSegIndex(distKm);
       const tSec = timeAt(distKm);
-      rows.push({ distM: d, vel: segs.find(s => distKm >= s.desde - 1e-9 && distKm <= s.hasta + 1e-9)?.vel ?? segs[segs.length-1].vel, tSec });
+      rowParts.push({ distM: d, vel: segs[idx].vel, tSec });
       d += intervaloM;
     }
-    rows.push({ distM: totalM, vel: segs[segs.length - 1].vel, tSec: acc });
+    rowParts.push({ distM: totalM, vel: segs[segs.length - 1].vel, tSec: acc });
 
-    let html = `<div class="output-tramo"><h2>${tr.nombre}${tr.horaSalida ? t('salidaSuffix') + tr.horaSalida : ''}</h2>`;
-    html += '<table><thead><tr><th>' + t('colDistancia') + '</th><th>' + t('colMedia') + '</th><th>' + t('colTiempoTramo') + '</th>' + (startSeconds !== null ? '<th>' + t('colHoraReal') + '</th>' : '') + '</tr></thead><tbody>';
-    rows.forEach(r => {
-      html += `<tr><td>${r.distM.toLocaleString()}</td><td>${r.vel}</td><td>${fmtTime(r.tSec, dec)}</td>`;
-      if (startSeconds !== null) html += `<td>${fmtTime(startSeconds + r.tSec, dec)}</td>`;
-      html += '</tr>';
-    });
-    html += '</tbody></table></div>';
-    out.innerHTML += html;
+    const rowsHtml = rowParts.map(r => {
+      let row = `<tr><td>${r.distM.toLocaleString()}</td><td>${r.vel}</td><td>${fmtTime(r.tSec, dec)}</td>`;
+      if (startSeconds !== null) row += `<td>${fmtTime(startSeconds + r.tSec, dec)}</td>`;
+      return row + '</tr>';
+    }).join('');
+
+    let tramoHtml = `<div class="output-tramo"><h2>${tr.nombre}${tr.horaSalida ? t('salidaSuffix') + tr.horaSalida : ''}</h2>`;
+    tramoHtml += '<table><thead><tr><th>' + t('colDistancia') + '</th><th>' + t('colMedia') + '</th><th>' + t('colTiempoTramo') + '</th>' + (startSeconds !== null ? '<th>' + t('colHoraReal') + '</th>' : '') + '</tr></thead><tbody>';
+    tramoHtml += rowsHtml;
+    tramoHtml += '</tbody></table></div>';
+    htmlParts.push(tramoHtml);
   });
 
-  if (out.innerHTML === '') {
-    out.innerHTML = '<p style="color:#888;">' + t('noTramosMsg') + '</p>';
-  }
+  out.innerHTML = htmlParts.length ? htmlParts.join('') : '<p style="color:#888;">' + t('noTramosMsg') + '</p>';
+}
+
+function showGenSpinner(show) {
+  document.getElementById('genSpinner').style.display = show ? 'inline-block' : 'none';
+  document.getElementById('genStatus').textContent = show ? t('calculando') : '';
 }
 
 document.getElementById('addTramo').addEventListener('click', () => {
   tramos.push(nuevoTramo());
   renderTramos();
 });
-document.getElementById('genBtn').addEventListener('click', generar);
-document.getElementById('printBtn').addEventListener('click', () => { generar(); setTimeout(() => window.print(), 100); });
+document.getElementById('genBtn').addEventListener('click', () => {
+  showGenSpinner(true);
+  setTimeout(() => { generar(); showGenSpinner(false); }, 20);
+});
+document.getElementById('printBtn').addEventListener('click', () => {
+  showGenSpinner(true);
+  setTimeout(() => {
+    generar();
+    showGenSpinner(false);
+    setTimeout(() => window.print(), 100);
+  }, 20);
+});
 
 const STORAGE_KEY = 'regularidad_rallies_v1';
 
@@ -571,6 +667,91 @@ document.getElementById('deleteRally').addEventListener('click', () => {
   refreshRalliesList();
 });
 
+function guessUnit(texto) {
+  const lineas = texto.split('\n');
+  let withDecimal = 0, total = 0;
+  for (const linea of lineas) {
+    const matches = linea.match(/-?\d+[.,]?\d*/g);
+    if (!matches || matches.length < 3) continue;
+    const first2 = matches.slice(0, 2);
+    first2.forEach(n => {
+      total++;
+      if (/[.,]\d/.test(n)) withDecimal++;
+    });
+  }
+  if (total === 0) return 'km';
+  return (withDecimal / total) > 0.5 ? 'km' : 'm';
+}
+
+let pendingReview = null;
+
+function renderReview() {
+  const cont = document.getElementById('reviewContainer');
+  if (!pendingReview || pendingReview.length === 0) { cont.innerHTML = ''; return; }
+
+  const items = pendingReview.map((c, i) => {
+    const segs = parseSegmentos(c.texto, c.unidad);
+    const totalKm = segs.length ? segs[segs.length - 1].hasta : 0;
+    return `
+      <div class="review-item">
+        <div class="row">
+          <div class="field">
+            <label>${t('tramoNameLabel')}</label>
+            <input type="text" data-review-field="nombre" data-ri="${i}" value="${c.nombre}">
+          </div>
+          <div class="field field-sm">
+            <label>${t('unidadLabel')}</label>
+            <select data-review-field="unidad" data-ri="${i}">
+              <option value="km" ${c.unidad === 'km' ? 'selected' : ''}>${t('unidadKm')}</option>
+              <option value="m" ${c.unidad === 'm' ? 'selected' : ''}>${t('unidadM')}</option>
+            </select>
+          </div>
+        </div>
+        <div class="preview" id="review-preview-${i}">${segs.length ? t('previewDetected', segs.length, totalKm.toFixed(3)) : t('previewNone')}</div>
+      </div>`;
+  }).join('');
+
+  cont.innerHTML = `<div class="card no-print">
+    <h2 style="font-size:16px; margin:0 0 10px;">${t('reviewTitle')}</h2>
+    <div class="hint" style="margin-bottom:10px;">${t('reviewHint')}</div>
+    ${items}
+    <div class="actions" style="margin-top:14px;">
+      <button class="btn-primary" id="confirmReview">${t('confirmReviewBtn')}</button>
+      <button class="btn-danger" id="cancelReview">${t('cancelReviewBtn')}</button>
+    </div>
+  </div>`;
+
+  cont.querySelectorAll('[data-review-field]').forEach(el => {
+    el.addEventListener('input', e => {
+      const i = +e.target.dataset.ri;
+      pendingReview[i][e.target.dataset.reviewField] = e.target.value;
+      const segs = parseSegmentos(pendingReview[i].texto, pendingReview[i].unidad);
+      const totalKm = segs.length ? segs[segs.length - 1].hasta : 0;
+      const pv = document.getElementById('review-preview-' + i);
+      if (pv) pv.textContent = segs.length ? t('previewDetected', segs.length, totalKm.toFixed(3)) : t('previewNone');
+    });
+  });
+
+  document.getElementById('confirmReview').addEventListener('click', () => {
+    tramos = pendingReview.map(c => {
+      const tt = nuevoTramo(c.nombre);
+      tt.texto = c.texto;
+      tt.unidad = c.unidad;
+      return tt;
+    });
+    pendingReview = null;
+    cont.innerHTML = '';
+    document.getElementById('pdfStatus').textContent = '';
+    renderTramos();
+    generar();
+  });
+  document.getElementById('cancelReview').addEventListener('click', () => {
+    pendingReview = null;
+    cont.innerHTML = '';
+    document.getElementById('pdfStatus').textContent = '';
+  });
+}
+
 function splitIntoTramos(text) {
   const markerRegex = /(?:^|\n)\s*(TR|TC|SS|TRAMO)\s*[.\-]?\s*(\d+(?:\s*\/\s*\d+)?)/gi;
   const matches = [...text.matchAll(markerRegex)];
@@ -590,6 +771,8 @@ document.getElementById('pdfInput').addEventListener('change', async (e) => {
   const file = e.target.files[0];
   if (!file) return;
   const status = document.getElementById('pdfStatus');
+  const spinner = document.getElementById('pdfSpinner');
+  spinner.style.display = 'inline-block';
   status.textContent = t('pdfReading');
   try {
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -612,15 +795,16 @@ document.getElementById('pdfInput').addEventListener('change', async (e) => {
       fullText += line + '\n';
     }
     const chunks = splitIntoTramos(fullText);
-    tramos = chunks.map(c => {
-      const tt = nuevoTramo(c.nombre);
-      tt.texto = c.texto;
-      tt.unidad = 'km';
-      return tt;
-    });
-    renderTramos();
+    pendingReview = chunks.map(c => ({
+      nombre: c.nombre,
+      texto: c.texto,
+      unidad: guessUnit(c.texto)
+    }));
+    spinner.style.display = 'none';
     status.textContent = t('pdfDone', chunks.length);
+    renderReview();
   } catch (err) {
+    spinner.style.display = 'none';
     status.textContent = t('pdfError', err.message);
   }
 });
@@ -632,6 +816,7 @@ document.getElementById('langSelect').addEventListener('change', (e) => {
   applyStaticTexts();
   renderTramos();
   generar();
+  if (pendingReview) renderReview();
 });
 
 document.documentElement.lang = currentLang;
@@ -646,5 +831,6 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 
+</div>
 </body>
 </html>
