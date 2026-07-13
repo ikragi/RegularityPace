@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RegularityPace</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1a1a1a">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: #f2f2ef;
+    color: #1a1a1a;
+    margin: 0;
+    padding: 16px;
+    line-height: 1.5;
+  }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .subtitle { color: #666; font-size: 13px; margin-bottom: 20px; }
+  .card {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; align-items: center; }
+  label { font-size: 13px; color: #555; display: block; margin-bottom: 3px; }
+  input[type=text], input[type=time], input[type=number], select, textarea {
+    font-size: 15px;
+    padding: 8px 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    width: 100%;
+  }
+  textarea { font-family: ui-monospace, monospace; font-size: 13px; min-height: 90px; resize: vertical; }
+  .field { flex: 1; min-width: 140px; }
+  .field-sm { flex: 0 0 90px; }
+  button {
+    font-size: 14px;
+    padding: 9px 14px;
+    border-radius: 6px;
+    border: 1px solid #999;
+    background: #fff;
+    cursor: pointer;
+  }
+  button:active { transform: scale(0.98); }
+  .btn-primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+  .btn-danger { color: #b3261e; border-color: #b3261e; background: #fff; }
+  .btn-small { padding: 5px 9px; font-size: 12px; }
+  .tramo-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .tramo-title { font-weight: 600; font-size: 15px; }
+  .preview { font-size: 12px; color: #666; margin-top: 6px; }
+  .actions { display: flex; gap: 10px; margin: 18px 0; flex-wrap: wrap; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 4px; }
+  th, td { padding: 5px 8px; text-align: right; border-bottom: 1px solid #eee; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: #555; font-weight: 600; border-bottom: 1px solid #999; }
+  .output-tramo { background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
+  .output-tramo h2 { font-size: 16px; margin: 0 0 8px; }
+  .hint { font-size: 12px; color: #888; margin-top: 4px; }
+  .lang-row { display:flex; justify-content:flex-end; margin-bottom: 8px; }
+  .lang-row select { width: auto; padding: 6px 8px; font-size: 13px; }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    .no-print { display: none !important; }
+    .output-tramo { border: none; page-break-after: always; padding: 0; }
+    .output-tramo:last-child { page-break-after: auto; }
+    table { font-size: 12px; }
+  }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+
+<div class="lang-row no-print">
+  <select id="langSelect">
+    <option value="es">Castellano</option>
+    <option value="eu">Euskara</option>
+    <option value="fr">Français</option>
+    <option value="en">English</option>
+  </select>
+</div>
+
+<h1>RegularityPace</h1>
+<div class="subtitle" id="txt_subtitle"></div>
+
+<div class="card no-print">
+  <div class="row">
+    <div class="field">
+      <label id="txt_rallyNameLabel"></label>
+      <input type="text" id="rallyName">
+    </div>
+    <div class="field field-sm" style="flex:0 0 auto;">
+      <label>&nbsp;</label>
+      <button class="btn-primary" id="saveRally"></button>
+    </div>
+  </div>
+  <div class="row">
+    <div class="field">
+      <label id="txt_savedRalliesLabel"></label>
+      <select id="savedRallies"></select>
+    </div>
+    <div class="field field-sm" style="flex:0 0 auto;">
+      <label>&nbsp;</label>
+      <button id="loadRally"></button>
+    </div>
+    <div class="field field-sm" style="flex:0 0 auto;">
+      <label>&nbsp;</label>
+      <button class="btn-danger" id="deleteRally"></button>
+    </div>
+  </div>
+  <div class="hint" id="txt_rallyHint"></div>
+</div>
+
+<div class="card no-print">
+  <label id="txt_pdfLabel"></label>
+  <input type="file" id="pdfInput" accept="application/pdf">
+  <div class="hint" id="pdfStatus"></div>
+</div>
+
+<div class="card no-print">
+  <div class="row">
+    <div class="field field-sm">
+      <label id="txt_intervaloLabel"></label>
+      <input type="number" id="intervalo" value="100" min="10" step="10">
+    </div>
+    <div class="field field-sm">
+      <label id="txt_decimalesLabel"></label>
+      <select id="decimales">
+        <option value="0" id="opt_dec0"></option>
+        <option value="1" selected id="opt_dec1"></option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<div id="tramosContainer"></div>
+
+<div class="actions no-print">
+  <button class="btn-primary" id="addTramo"></button>
+  <button id="genBtn"></button>
+  <button id="printBtn"></button>
+</div>
+
+<div id="output"></div>
+
+<script>
+const I18N = {
+  es: {
+    subtitle: "Calculadora de tiempos de paso para rallies de regularidad. Pega las tablas de medias del organizador y genera los tiempos de paso cada intervalo elegido, por tramo.",
+    rallyNameLabel: "Nombre del rally (para guardar/cargar el conjunto de tramos)",
+    rallyNamePlaceholder: "Ej: Valle de Mena 2026",
+    saveRally: "Guardar rally",
+    savedRalliesLabel: "Rallies guardados",
+    savedRalliesDefault: "— elegir —",
+    loadRally: "Cargar",
+    deleteRally: "Eliminar",
+    rallyHint: "Se guarda en este navegador/móvil. Si añades el archivo a tu escritorio o pantalla de inicio y siempre lo abres igual, seguirá ahí para el siguiente rally.",
+    pdfLabel: "Cargar tabla desde PDF (opcional)",
+    pdfHint: "Sube el PDF de medias del organizador: se extrae el texto y se reparte automáticamente en tramos (TR/TC/SS + número). Revisa siempre el resultado, sobre todo si la tabla tiene varias columnas de velocidad.",
+    pdfReading: "Leyendo PDF...",
+    pdfDone: (n) => n + " tramo(s) detectados y repartidos. Revisa cada uno: si un tramo tiene varias columnas de velocidad, el primer número de velocidad de cada línea es el que se usa.",
+    pdfError: (m) => "No se pudo leer el PDF (" + m + "). Puedes pegar el texto manualmente en cada tramo.",
+    intervaloLabel: "Intervalo (m)",
+    decimalesLabel: "Decimales tiempo",
+    dec0: "0 (seg.)",
+    dec1: "1 (décimas)",
+    addTramo: "+ Añadir tramo",
+    genBtn: "Generar tablas",
+    printBtn: "Imprimir / Guardar PDF",
+    tramoDefaultName: (n) => "Tramo " + n,
+    eliminarTramo: "Eliminar tramo",
+    horaSalidaLabel: "Hora de salida (opcional)",
+    unidadLabel: "Unidad de la tabla pegada",
+    unidadKm: "Km",
+    unidadM: "Metros",
+    pegarLabel: "Pega aquí las filas Desde / Hasta / Velocidad (tal cual del PDF)",
+    pegarPlaceholder: "Ej:\n0,000 15,750 49,90\n15,750 16,200 40,00",
+    previewDetected: (n, km) => n + " sub-tramos detectados · distancia total " + km + " km",
+    previewNone: "Ningún sub-tramo detectado todavía",
+    noTramosMsg: "Añade al menos un tramo con datos pegados para ver la tabla.",
+    alertNombreRally: "Ponle un nombre al rally antes de guardar.",
+    alertGuardado: (name, n) => 'Rally "' + name + '" guardado con ' + n + ' tramo(s).',
+    confirmEliminar: (name) => '¿Eliminar el rally guardado "' + name + '"? No se puede deshacer.',
+    colDistancia: "Distancia (m)",
+    colMedia: "Media (km/h)",
+    colTiempoTramo: "Tiempo tramo",
+    colHoraReal: "Hora real",
+    salidaSuffix: " — salida "
+  },
+  eu: {
+    subtitle: "Erregulartasun rallien pasaera-denboren kalkulagailua. Itsatsi antolatzaileak emandako abiadura-taulak eta sortu aukeratutako tarte bakoitzeko pasaera-denborak, tarte bakoitzeko.",
+    rallyNameLabel: "Rallyaren izena (tarte multzoa gorde/kargatzeko)",
+    rallyNamePlaceholder: "Adib: Mena Haraneko 2026",
+    saveRally: "Gorde rallya",
+    savedRalliesLabel: "Gordetako rallyak",
+    savedRalliesDefault: "— aukeratu —",
+    loadRally: "Kargatu",
+    deleteRally: "Ezabatu",
+    rallyHint: "Nabigatzaile/mugikor honetan gordetzen da. Fitxategia hasiera-pantailan gordetzen baduzu eta beti modu berean irekitzen baduzu, hurrengo rallyrako hor egongo da.",
+    pdfLabel: "Taula PDFtik kargatu (aukerakoa)",
+    pdfHint: "Igo antolatzailearen abiadura-taulen PDFa: testua ateratzen da eta automatikoki tarteka banatzen da (TR/TC/SS + zenbakia). Emaitza beti berrikusi, batez ere tarteak abiadura-zutabe bat baino gehiago badu.",
+    pdfReading: "PDFa irakurtzen...",
+    pdfDone: (n) => n + " tarte antzeman eta banatu dira. Bakoitza berrikusi: tarteak abiadura-zutabe bat baino gehiago badu, lerro bakoitzeko lehen abiadura-zenbakia erabiltzen da.",
+    pdfError: (m) => "Ezin izan da PDFa irakurri (" + m + "). Testua eskuz itsatsi dezakezu tarte bakoitzean.",
+    intervaloLabel: "Tartea (m)",
+    decimalesLabel: "Denboraren hamartarrak",
+    dec0: "0 (seg.)",
+    dec1: "1 (hamarren)",
+    addTramo: "+ Tartea gehitu",
+    genBtn: "Taulak sortu",
+    printBtn: "Inprimatu / PDF gorde",
+    tramoDefaultName: (n) => "Tartea " + n,
+    eliminarTramo: "Tartea ezabatu",
+    horaSalidaLabel: "Irteera-ordua (aukerakoa)",
+    unidadLabel: "Itsatsitako taularen unitatea",
+    unidadKm: "Km",
+    unidadM: "Metro",
+    pegarLabel: "Itsatsi hemen Hasi / Amaitu / Abiadura lerroak (PDFean bezala)",
+    pegarPlaceholder: "Adib:\n0,000 15,750 49,90\n15,750 16,200 40,00",
+    previewDetected: (n, km) => n + " azpi-tarte antzemanda · guztizko distantzia " + km + " km",
+    previewNone: "Oraindik ez da azpi-tarterik antzeman",
+    noTramosMsg: "Gehitu gutxienez tarte bat datuak itsatsita, taula ikusteko.",
+    alertNombreRally: "Jarri izen bat rallyari gorde aurretik.",
+    alertGuardado: (name, n) => '"' + name + '" rallya gorde da ' + n + ' tarterekin.',
+    confirmEliminar: (name) => '"' + name + '" gordetako rallya ezabatu nahi duzu? Ezin da desegin.',
+    colDistancia: "Distantzia (m)",
+    colMedia: "Media (km/h)",
+    colTiempoTramo: "Tartearen denbora",
+    colHoraReal: "Ordu erreala",
+    salidaSuffix: " — irteera "
+  },
+  fr: {
+    subtitle: "Calculateur de temps de passage pour rallyes de régularité. Collez les tableaux de moyennes de l'organisateur et générez les temps de passage à l'intervalle choisi, pour chaque secteur.",
+    rallyNameLabel: "Nom du rallye (pour enregistrer/charger l'ensemble des secteurs)",
+    rallyNamePlaceholder: "Ex : Valle de Mena 2026",
+    saveRally: "Enregistrer le rallye",
+    savedRalliesLabel: "Rallyes enregistrés",
+    savedRalliesDefault: "— choisir —",
+    loadRally: "Charger",
+    deleteRally: "Supprimer",
+    rallyHint: "Enregistré dans ce navigateur/téléphone. Si vous ajoutez le fichier à votre écran d'accueil et l'ouvrez toujours de la même façon, il restera disponible pour le prochain rallye.",
+    pdfLabel: "Charger le tableau depuis un PDF (optionnel)",
+    pdfHint: "Importez le PDF des moyennes de l'organisateur : le texte est extrait et réparti automatiquement en secteurs (TR/TC/SS + numéro). Vérifiez toujours le résultat, surtout si le tableau a plusieurs colonnes de vitesse.",
+    pdfReading: "Lecture du PDF...",
+    pdfDone: (n) => n + " secteur(s) détecté(s) et réparti(s). Vérifiez chacun : si un secteur a plusieurs colonnes de vitesse, le premier nombre de vitesse de chaque ligne est utilisé.",
+    pdfError: (m) => "Impossible de lire le PDF (" + m + "). Vous pouvez coller le texte manuellement dans chaque secteur.",
+    intervaloLabel: "Intervalle (m)",
+    decimalesLabel: "Décimales du temps",
+    dec0: "0 (sec.)",
+    dec1: "1 (dixièmes)",
+    addTramo: "+ Ajouter un secteur",
+    genBtn: "Générer les tableaux",
+    printBtn: "Imprimer / Enregistrer en PDF",
+    tramoDefaultName: (n) => "Secteur " + n,
+    eliminarTramo: "Supprimer le secteur",
+    horaSalidaLabel: "Heure de départ (optionnel)",
+    unidadLabel: "Unité du tableau collé",
+    unidadKm: "Km",
+    unidadM: "Mètres",
+    pegarLabel: "Collez ici les lignes Départ / Arrivée / Vitesse (telles quelles du PDF)",
+    pegarPlaceholder: "Ex :\n0,000 15,750 49,90\n15,750 16,200 40,00",
+    previewDetected: (n, km) => n + " sous-secteur(s) détecté(s) · distance totale " + km + " km",
+    previewNone: "Aucun sous-secteur détecté pour l'instant",
+    noTramosMsg: "Ajoutez au moins un secteur avec des données collées pour voir le tableau.",
+    alertNombreRally: "Donnez un nom au rallye avant d'enregistrer.",
+    alertGuardado: (name, n) => 'Rallye "' + name + '" enregistré avec ' + n + ' secteur(s).',
+    confirmEliminar: (name) => 'Supprimer le rallye enregistré "' + name + '" ? Action irréversible.',
+    colDistancia: "Distance (m)",
+    colMedia: "Moyenne (km/h)",
+    colTiempoTramo: "Temps du secteur",
+    colHoraReal: "Heure réelle",
+    salidaSuffix: " — départ "
+  },
+  en: {
+    subtitle: "Pass-time calculator for regularity rallies. Paste the organiser's average-speed tables and generate pass times at your chosen interval, per stage.",
+    rallyNameLabel: "Rally name (to save/load the whole set of stages)",
+    rallyNamePlaceholder: "E.g.: Valle de Mena 2026",
+    saveRally: "Save rally",
+    savedRalliesLabel: "Saved rallies",
+    savedRalliesDefault: "— choose —",
+    loadRally: "Load",
+    deleteRally: "Delete",
+    rallyHint: "Saved in this browser/phone. If you add the file to your home screen and always open it the same way, it will still be there for the next rally.",
+    pdfLabel: "Load table from PDF (optional)",
+    pdfHint: "Upload the organiser's speed-table PDF: the text is extracted and automatically split into stages (TR/TC/SS + number). Always check the result, especially if the table has several speed columns.",
+    pdfReading: "Reading PDF...",
+    pdfDone: (n) => n + " stage(s) detected and split. Check each one: if a stage has several speed columns, the first speed number on each line is used.",
+    pdfError: (m) => "Could not read the PDF (" + m + "). You can paste the text manually into each stage.",
+    intervaloLabel: "Interval (m)",
+    decimalesLabel: "Time decimals",
+    dec0: "0 (sec.)",
+    dec1: "1 (tenths)",
+    addTramo: "+ Add stage",
+    genBtn: "Generate tables",
+    printBtn: "Print / Save as PDF",
+    tramoDefaultName: (n) => "Stage " + n,
+    eliminarTramo: "Delete stage",
+    horaSalidaLabel: "Start time (optional)",
+    unidadLabel: "Unit of the pasted table",
+    unidadKm: "Km",
+    unidadM: "Metres",
+    pegarLabel: "Paste the From / To / Speed rows here (as in the PDF)",
+    pegarPlaceholder: "E.g.:\n0.000 15.750 49.90\n15.750 16.200 40.00",
+    previewDetected: (n, km) => n + " sub-stage(s) detected · total distance " + km + " km",
+    previewNone: "No sub-stages detected yet",
+    noTramosMsg: "Add at least one stage with pasted data to see the table.",
+    alertNombreRally: "Give the rally a name before saving.",
+    alertGuardado: (name, n) => 'Rally "' + name + '" saved with ' + n + ' stage(s).',
+    confirmEliminar: (name) => 'Delete the saved rally "' + name + '"? This cannot be undone.',
+    colDistancia: "Distance (m)",
+    colMedia: "Average (km/h)",
+    colTiempoTramo: "Stage time",
+    colHoraReal: "Real time",
+    salidaSuffix: " — start "
+  }
+};
+
+const LANG_KEY = 'regularidad_lang';
+function detectLang() {
+  const saved = localStorage.getItem(LANG_KEY);
+  if (saved && I18N[saved]) return saved;
+  const nav = (navigator.language || 'es').slice(0,2).toLowerCase();
+  if (I18N[nav]) return nav;
+  return 'es';
+}
+let currentLang = detectLang();
+function t(key, ...args) {
+  const val = (I18N[currentLang] && I18N[currentLang][key] !== undefined) ? I18N[currentLang][key] : I18N['es'][key];
+  return typeof val === 'function' ? val(...args) : val;
+}
+
+function applyStaticTexts() {
+  document.getElementById('txt_subtitle').textContent = t('subtitle');
+  document.getElementById('txt_rallyNameLabel').textContent = t('rallyNameLabel');
+  document.getElementById('rallyName').placeholder = t('rallyNamePlaceholder');
+  document.getElementById('saveRally').textContent = t('saveRally');
+  document.getElementById('txt_savedRalliesLabel').textContent = t('savedRalliesLabel');
+  document.getElementById('loadRally').textContent = t('loadRally');
+  document.getElementById('deleteRally').textContent = t('deleteRally');
+  document.getElementById('txt_rallyHint').textContent = t('rallyHint');
+  document.getElementById('txt_pdfLabel').textContent = t('pdfLabel');
+  document.getElementById('pdfStatus').textContent = t('pdfHint');
+  document.getElementById('txt_intervaloLabel').textContent = t('intervaloLabel');
+  document.getElementById('txt_decimalesLabel').textContent = t('decimalesLabel');
+  document.getElementById('opt_dec0').textContent = t('dec0');
+  document.getElementById('opt_dec1').textContent = t('dec1');
+  document.getElementById('addTramo').textContent = t('addTramo');
+  document.getElementById('genBtn').textContent = t('genBtn');
+  document.getElementById('printBtn').textContent = t('printBtn');
+  document.getElementById('langSelect').value = currentLang;
+  refreshRalliesList();
+}
+
+let tramos = [];
+let tramoCounter = 0;
+
+function nuevoTramo(nombre) {
+  tramoCounter++;
+  return {
+    id: tramoCounter,
+    nombre: nombre || t('tramoDefaultName', tramoCounter),
+    horaSalida: '',
+    unidad: 'km',
+    texto: ''
+  };
+}
+
+function parseSegmentos(texto, unidad) {
+  const lineas = texto.split('\n');
+  const segmentos = [];
+  for (const linea of lineas) {
+    const matches = linea.match(/-?\d+[.,]?\d*/g);
+    if (!matches || matches.length < 3) continue;
+    const nums = matches.slice(0, 3).map(n => parseFloat(n.replace(',', '.')));
+    if (nums.some(isNaN)) continue;
+    let [desde, hasta, vel] = nums;
+    if (unidad === 'm') { desde = desde / 1000; hasta = hasta / 1000; }
+    if (hasta <= desde || vel <= 0) continue;
+    segmentos.push({ desde, hasta, vel });
+  }
+  segmentos.sort((a, b) => a.desde - b.desde);
+  return segmentos;
+}
+
+function renderTramos() {
+  const cont = document.getElementById('tramosContainer');
+  cont.innerHTML = '';
+  tramos.forEach((t2, i) => {
+    const div = document.createElement('div');
+    div.className = 'card no-print';
+    const segs = parseSegmentos(t2.texto, t2.unidad);
+    const totalKm = segs.length ? segs[segs.length - 1].hasta : 0;
+    div.innerHTML = `
+      <div class="tramo-header">
+        <input type="text" data-field="nombre" data-i="${i}" value="${t2.nombre}" style="font-weight:600; font-size:15px; border:none; background:transparent; padding:2px 0; width:auto; flex:1;">
+        <button class="btn-danger btn-small" data-del="${i}">${t('eliminarTramo')}</button>
+      </div>
+      <div class="row">
+        <div class="field field-sm">
+          <label>${t('horaSalidaLabel')}</label>
+          <input type="time" step="1" data-field="horaSalida" data-i="${i}" value="${t2.horaSalida}">
+        </div>
+        <div class="field field-sm">
+          <label>${t('unidadLabel')}</label>
+          <select data-field="unidad" data-i="${i}">
+            <option value="km" ${t2.unidad === 'km' ? 'selected' : ''}>${t('unidadKm')}</option>
+            <option value="m" ${t2.unidad === 'm' ? 'selected' : ''}>${t('unidadM')}</option>
+          </select>
+        </div>
+      </div>
+      <label>${t('pegarLabel')}</label>
+      <textarea data-field="texto" data-i="${i}" placeholder="${t('pegarPlaceholder')}">${t2.texto}</textarea>
+      <div class="preview">${segs.length ? t('previewDetected', segs.length, totalKm.toFixed(3)) : t('previewNone')}</div>
+    `;
+    cont.appendChild(div);
+  });
+
+  cont.querySelectorAll('[data-field]').forEach(el => {
+    el.addEventListener('input', e => {
+      const i = +e.target.dataset.i;
+      tramos[i][e.target.dataset.field] = e.target.value;
+      if (e.target.dataset.field === 'texto' || e.target.dataset.field === 'unidad') {
+        renderTramos();
+      }
+    });
+  });
+  cont.querySelectorAll('[data-del]').forEach(btn => {
+    btn.addEventListener('click', e => {
+      tramos.splice(+e.currentTarget.dataset.del, 1);
+      renderTramos();
+    });
+  });
+}
+
+function fmtTime(totalSeconds, dec) {
+  const sign = totalSeconds < 0 ? '-' : '';
+  totalSeconds = Math.abs(totalSeconds);
+  totalSeconds = Math.round(totalSeconds * Math.pow(10, dec)) / Math.pow(10, dec);
+  let h = Math.floor(totalSeconds / 3600);
+  let m = Math.floor((totalSeconds % 3600) / 60);
+  let s = totalSeconds % 60;
+  const pad = (n) => String(n).padStart(2, '0');
+  const sStr = dec > 0 ? s.toFixed(dec).padStart(3 + dec, '0') : pad(Math.floor(s));
+  return `${sign}${pad(h)}:${pad(m)}:${sStr}`;
+}
+
+function generar() {
+  const intervaloM = parseFloat(document.getElementById('intervalo').value) || 100;
+  const dec = parseInt(document.getElementById('decimales').value);
+  const out = document.getElementById('output');
+  out.innerHTML = '';
+
+  tramos.forEach(tr => {
+    const segs = parseSegmentos(tr.texto, tr.unidad);
+    if (segs.length === 0) return;
+
+    let cumTimeAtStart = [];
+    let acc = 0;
+    segs.forEach(s => {
+      cumTimeAtStart.push(acc);
+      const segTime = ((s.hasta - s.desde) / s.vel) * 3600;
+      acc += segTime;
+    });
+
+    const totalKm = segs[segs.length - 1].hasta;
+    const totalM = totalKm * 1000;
+
+    let startSeconds = null;
+    if (tr.horaSalida) {
+      const p = tr.horaSalida.split(':').map(Number);
+      startSeconds = (p[0] || 0) * 3600 + (p[1] || 0) * 60 + (p[2] || 0);
+    }
+
+    function timeAt(distKm) {
+      let idx = segs.findIndex(s => distKm >= s.desde - 1e-9 && distKm <= s.hasta + 1e-9);
+      if (idx === -1) idx = segs.length - 1;
+      const s = segs[idx];
+      return cumTimeAtStart[idx] + ((distKm - s.desde) / s.vel) * 3600;
+    }
+
+    const rows = [];
+    let d = 0;
+    while (d < totalM - 1e-6) {
+      const distKm = d / 1000;
+      const tSec = timeAt(distKm);
+      rows.push({ distM: d, vel: segs.find(s => distKm >= s.desde - 1e-9 && distKm <= s.hasta + 1e-9)?.vel ?? segs[segs.length-1].vel, tSec });
+      d += intervaloM;
+    }
+    rows.push({ distM: totalM, vel: segs[segs.length - 1].vel, tSec: acc });
+
+    let html = `<div class="output-tramo"><h2>${tr.nombre}${tr.horaSalida ? t('salidaSuffix') + tr.horaSalida : ''}</h2>`;
+    html += '<table><thead><tr><th>' + t('colDistancia') + '</th><th>' + t('colMedia') + '</th><th>' + t('colTiempoTramo') + '</th>' + (startSeconds !== null ? '<th>' + t('colHoraReal') + '</th>' : '') + '</tr></thead><tbody>';
+    rows.forEach(r => {
+      html += `<tr><td>${r.distM.toLocaleString()}</td><td>${r.vel}</td><td>${fmtTime(r.tSec, dec)}</td>`;
+      if (startSeconds !== null) html += `<td>${fmtTime(startSeconds + r.tSec, dec)}</td>`;
+      html += '</tr>';
+    });
+    html += '</tbody></table></div>';
+    out.innerHTML += html;
+  });
+
+  if (out.innerHTML === '') {
+    out.innerHTML = '<p style="color:#888;">' + t('noTramosMsg') + '</p>';
+  }
+}
+
+document.getElementById('addTramo').addEventListener('click', () => {
+  tramos.push(nuevoTramo());
+  renderTramos();
+});
+document.getElementById('genBtn').addEventListener('click', generar);
+document.getElementById('printBtn').addEventListener('click', () => { generar(); setTimeout(() => window.print(), 100); });
+
+const STORAGE_KEY = 'regularidad_rallies_v1';
+
+function getRallies() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+  } catch (e) { return {}; }
+}
+
+function refreshRalliesList() {
+  const rallies = getRallies();
+  const sel = document.getElementById('savedRallies');
+  const current = sel.value;
+  sel.innerHTML = '<option value="">' + t('savedRalliesDefault') + '</option>';
+  Object.keys(rallies).sort().forEach(name => {
+    const opt = document.createElement('option');
+    opt.value = name;
+    opt.textContent = name;
+    sel.appendChild(opt);
+  });
+  if (rallies[current]) sel.value = current;
+}
+
+document.getElementById('saveRally').addEventListener('click', () => {
+  const name = document.getElementById('rallyName').value.trim();
+  if (!name) { alert(t('alertNombreRally')); return; }
+  const rallies = getRallies();
+  rallies[name] = tramos;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(rallies));
+  refreshRalliesList();
+  document.getElementById('savedRallies').value = name;
+  alert(t('alertGuardado', name, tramos.length));
+});
+
+document.getElementById('loadRally').addEventListener('click', () => {
+  const name = document.getElementById('savedRallies').value;
+  if (!name) return;
+  const rallies = getRallies();
+  if (!rallies[name]) return;
+  tramos = JSON.parse(JSON.stringify(rallies[name]));
+  tramoCounter = tramos.reduce((max, tt) => Math.max(max, tt.id || 0), 0);
+  document.getElementById('rallyName').value = name;
+  renderTramos();
+  generar();
+});
+
+document.getElementById('deleteRally').addEventListener('click', () => {
+  const name = document.getElementById('savedRallies').value;
+  if (!name) return;
+  if (!confirm(t('confirmEliminar', name))) return;
+  const rallies = getRallies();
+  delete rallies[name];
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(rallies));
+  refreshRalliesList();
+});
+
+function splitIntoTramos(text) {
+  const markerRegex = /(?:^|\n)\s*(TR|TC|SS|TRAMO)\s*[.\-]?\s*(\d+(?:\s*\/\s*\d+)?)/gi;
+  const matches = [...text.matchAll(markerRegex)];
+  if (matches.length === 0) return [{ nombre: t('tramoDefaultName', 1), texto: text }];
+
+  const chunks = [];
+  for (let i = 0; i < matches.length; i++) {
+    const start = matches[i].index;
+    const end = i + 1 < matches.length ? matches[i + 1].index : text.length;
+    const nombre = (matches[i][1] + ' ' + matches[i][2]).trim();
+    chunks.push({ nombre, texto: text.slice(start, end) });
+  }
+  return chunks;
+}
+
+document.getElementById('pdfInput').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const status = document.getElementById('pdfStatus');
+  status.textContent = t('pdfReading');
+  try {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const buf = await file.arrayBuffer();
+    const doc = await pdfjsLib.getDocument({ data: buf }).promise;
+    let fullText = '';
+    for (let p = 1; p <= doc.numPages; p++) {
+      const page = await doc.getPage(p);
+      const content = await page.getTextContent();
+      let lastY = null;
+      let line = '';
+      content.items.forEach(item => {
+        if (lastY !== null && Math.abs(item.transform[5] - lastY) > 2) {
+          fullText += line + '\n';
+          line = '';
+        }
+        line += item.str + ' ';
+        lastY = item.transform[5];
+      });
+      fullText += line + '\n';
+    }
+    const chunks = splitIntoTramos(fullText);
+    tramos = chunks.map(c => {
+      const tt = nuevoTramo(c.nombre);
+      tt.texto = c.texto;
+      tt.unidad = 'km';
+      return tt;
+    });
+    renderTramos();
+    status.textContent = t('pdfDone', chunks.length);
+  } catch (err) {
+    status.textContent = t('pdfError', err.message);
+  }
+});
+
+document.getElementById('langSelect').addEventListener('change', (e) => {
+  currentLang = e.target.value;
+  localStorage.setItem(LANG_KEY, currentLang);
+  document.documentElement.lang = currentLang;
+  applyStaticTexts();
+  renderTramos();
+  generar();
+});
+
+document.documentElement.lang = currentLang;
+applyStaticTexts();
+tramos.push(nuevoTramo());
+renderTramos();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+
+</body>
+</html>
