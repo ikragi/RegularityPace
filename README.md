@@ -3,7 +3,6 @@
 Calculadora de tiempos de paso para rallies de regularidad. Pega las tablas de medias del organizador y genera los tiempos de paso cada intervalo elegido, por tramo.
 
 **🔗 Usar la app:** [https://ikragi.github.io/RegularityPace/](https://ikragi.github.io/RegularityPace/)
-*(sustituye este enlace por tu URL real de GitHub Pages)*
 
 ---
 
