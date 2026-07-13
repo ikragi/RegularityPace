@@ -161,6 +161,10 @@
   @media screen and (orientation: portrait) {
     .cabin-rotate-hint { display: block !important; }
   }
+  .cabin-start-controls { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .cabin-start-controls-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  .cabin-start-controls-row input[type=time] { width: auto; padding: 8px 10px; }
+  .cabin-start-controls-row button { white-space: nowrap; }
 
   @media print {
     body { background: #fff; padding: 0; }
@@ -279,8 +283,19 @@
   </div>
   <div class="cabin-rotate-hint" id="cabinRotateHint" style="display:none;"></div>
 
-  <div id="cabinStartRow" style="display:none;">
-    <button class="btn-primary" id="cabinSetStart"></button>
+  <div class="cabin-start-controls" id="cabinStartControls">
+    <div class="cabin-label" id="txt_cabinStartTimeLabel"></div>
+    <div class="cabin-start-controls-row">
+      <input type="time" step="1" id="cabinStartTimeInput">
+      <button class="btn-primary" id="cabinSaveStartTime"></button>
+      <button id="cabinSetStart"></button>
+    </div>
+  </div>
+
+  <div id="cabinWaitingRow" style="display:none;">
+    <div class="cabin-label" id="txt_cabinWaitingLabel"></div>
+    <div class="cabin-value-huge" id="cabinWaitingCountdown">--:--:--</div>
+    <div class="cabin-hint" id="cabinWaitingHint"></div>
   </div>
 
   <div class="cabin-row-pair" id="cabinRow100">
@@ -384,7 +399,7 @@ const I18N = {
     cabinNoTramos: "Añade al menos un tramo antes de abrir el modo cabina.",
     cabinDistLabel: "Distancia actual",
     cabinVelLabel: "Velocidad",
-    cabinSetStartBtn: "Marcar salida ahora",
+    cabinSetStartBtn: "Ahora",
     cabinFinished: "Tramo terminado",
     cabinNext: (dist, time) => "Próximo cambio en el km " + dist + " · en " + time,
     cabinCloseBtn: "✕ Salir",
@@ -395,7 +410,12 @@ const I18N = {
     cabinEndOfStageParen: "fin de tramo",
     cabinDistRemainingLabel: "Dist. restante cambio",
     cabinChangeCountdownLabel: "Cuenta atrás cambio",
-    cabinRotateHint: "📱 Gira el móvil en horizontal para verlo mejor"
+    cabinRotateHint: "📱 Gira el móvil en horizontal para verlo mejor",
+    cabinStartTimeLabel: "Hora de salida programada",
+    cabinSaveStartTime: "Guardar",
+    cabinNoStartSet: "Introduce la hora de salida arriba (o pulsa \"Ahora\") para empezar",
+    cabinWaitingLabel: "Salida en",
+    cabinWaitingHint: (time) => "Saldrás a las " + time
   },
   eu: {
     subtitle: "Erregulartasun rallien pasaera-denboren kalkulagailua. Itsatsi antolatzaileak emandako abiadura-taulak eta sortu aukeratutako tarte bakoitzeko pasaera-denborak, tarte bakoitzeko.",
@@ -453,7 +473,7 @@ const I18N = {
     cabinNoTramos: "Gehitu gutxienez tarte bat kabina modua ireki aurretik.",
     cabinDistLabel: "Uneko distantzia",
     cabinVelLabel: "Abiadura",
-    cabinSetStartBtn: "Irteera orain markatu",
+    cabinSetStartBtn: "Orain",
     cabinFinished: "Tartea amaituta",
     cabinNext: (dist, time) => dist + " km-an aldaketa · " + time + " barru",
     cabinCloseBtn: "✕ Irten",
@@ -464,7 +484,12 @@ const I18N = {
     cabinEndOfStageParen: "tartearen amaiera",
     cabinDistRemainingLabel: "Aldaketara falta",
     cabinChangeCountdownLabel: "Aldaketa kontaketa",
-    cabinRotateHint: "📱 Biratu mugikorra horizontalean hobeto ikusteko"
+    cabinRotateHint: "📱 Biratu mugikorra horizontalean hobeto ikusteko",
+    cabinStartTimeLabel: "Programatutako irteera-ordua",
+    cabinSaveStartTime: "Gorde",
+    cabinNoStartSet: "Sartu irteera-ordua goian (edo sakatu \"Orain\") hasteko",
+    cabinWaitingLabel: "Irteera",
+    cabinWaitingHint: (time) => time + "-etan irtengo zara"
   },
   fr: {
     subtitle: "Calculateur de temps de passage pour rallyes de régularité. Collez les tableaux de moyennes de l'organisateur et générez les temps de passage à l'intervalle choisi, pour chaque secteur.",
@@ -522,7 +547,7 @@ const I18N = {
     cabinNoTramos: "Ajoutez au moins un secteur avant d'ouvrir le mode cabine.",
     cabinDistLabel: "Distance actuelle",
     cabinVelLabel: "Vitesse",
-    cabinSetStartBtn: "Marquer le départ maintenant",
+    cabinSetStartBtn: "Maintenant",
     cabinFinished: "Secteur terminé",
     cabinNext: (dist, time) => "Prochain changement au km " + dist + " · dans " + time,
     cabinCloseBtn: "✕ Quitter",
@@ -533,7 +558,12 @@ const I18N = {
     cabinEndOfStageParen: "fin du secteur",
     cabinDistRemainingLabel: "Dist. restante changement",
     cabinChangeCountdownLabel: "Compte à rebours changement",
-    cabinRotateHint: "📱 Tournez le téléphone en mode paysage pour mieux voir"
+    cabinRotateHint: "📱 Tournez le téléphone en mode paysage pour mieux voir",
+    cabinStartTimeLabel: "Heure de départ programmée",
+    cabinSaveStartTime: "Enregistrer",
+    cabinNoStartSet: "Saisissez l'heure de départ ci-dessus (ou appuyez sur \"Maintenant\") pour commencer",
+    cabinWaitingLabel: "Départ dans",
+    cabinWaitingHint: (time) => "Départ à " + time
   },
   en: {
     subtitle: "Pass-time calculator for regularity rallies. Paste the organiser's average-speed tables and generate pass times at your chosen interval, per stage.",
@@ -591,7 +621,7 @@ const I18N = {
     cabinNoTramos: "Add at least one stage before opening cabin mode.",
     cabinDistLabel: "Current distance",
     cabinVelLabel: "Speed",
-    cabinSetStartBtn: "Mark start now",
+    cabinSetStartBtn: "Now",
     cabinFinished: "Stage finished",
     cabinNext: (dist, time) => "Next change at km " + dist + " · in " + time,
     cabinCloseBtn: "✕ Exit",
@@ -602,7 +632,12 @@ const I18N = {
     cabinEndOfStageParen: "end of stage",
     cabinDistRemainingLabel: "Dist. remaining to change",
     cabinChangeCountdownLabel: "Countdown to change",
-    cabinRotateHint: "📱 Rotate your phone to landscape for a better view"
+    cabinRotateHint: "📱 Rotate your phone to landscape for a better view",
+    cabinStartTimeLabel: "Scheduled start time",
+    cabinSaveStartTime: "Save",
+    cabinNoStartSet: "Enter the start time above (or tap \"Now\") to begin",
+    cabinWaitingLabel: "Starting in",
+    cabinWaitingHint: (time) => "You'll start at " + time
   }
 };
 
@@ -652,6 +687,9 @@ function applyStaticTexts() {
   document.getElementById('txt_cabinDistRemainingLabel').textContent = t('cabinDistRemainingLabel');
   document.getElementById('txt_cabinChangeCountdownLabel').textContent = t('cabinChangeCountdownLabel');
   document.getElementById('cabinRotateHint').textContent = t('cabinRotateHint');
+  document.getElementById('txt_cabinStartTimeLabel').textContent = t('cabinStartTimeLabel');
+  document.getElementById('cabinSaveStartTime').textContent = t('cabinSaveStartTime');
+  document.getElementById('txt_cabinWaitingLabel').textContent = t('cabinWaitingLabel');
   document.getElementById('langSelect').value = currentLang;
   refreshRalliesList();
 }
@@ -1163,6 +1201,12 @@ function populateCabinSelect() {
   sel.innerHTML = tramos.map((tt, i) => `<option value="${i}">${tt.nombre}</option>`).join('');
   cabinTramoIndex = prev < tramos.length ? prev : 0;
   sel.value = cabinTramoIndex;
+  syncCabinStartInput();
+}
+function syncCabinStartInput() {
+  const tr = tramos[cabinTramoIndex];
+  const input = document.getElementById('cabinStartTimeInput');
+  if (document.activeElement !== input) input.value = (tr && tr.horaSalida) || '';
 }
 
 async function tryLockLandscape() {
@@ -1212,6 +1256,8 @@ document.getElementById('cabinBtn').addEventListener('click', openCabin);
 document.getElementById('cabinClose').addEventListener('click', closeCabin);
 document.getElementById('cabinTramoSelect').addEventListener('change', e => {
   cabinTramoIndex = +e.target.value;
+  cabinPrevRemainingSec = null;
+  syncCabinStartInput();
   updateCabin();
 });
 document.getElementById('cabinSetStart').addEventListener('click', () => {
@@ -1220,6 +1266,18 @@ document.getElementById('cabinSetStart').addEventListener('click', () => {
   const now = new Date();
   const pad = n => String(n).padStart(2, '0');
   tr.horaSalida = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  cabinPrevRemainingSec = null;
+  syncCabinStartInput();
+  renderTramos();
+  updateCabin();
+});
+document.getElementById('cabinSaveStartTime').addEventListener('click', () => {
+  const tr = tramos[cabinTramoIndex];
+  if (!tr) return;
+  const val = document.getElementById('cabinStartTimeInput').value;
+  if (!val) return;
+  tr.horaSalida = val.length === 5 ? val + ':00' : val;
+  cabinPrevRemainingSec = null;
   renderTramos();
   updateCabin();
 });
@@ -1246,7 +1304,7 @@ function updateCabin() {
   document.getElementById('cabinClockSmall').textContent = now.toLocaleTimeString(undefined, { hour12: false });
 
   const tr = tramos[cabinTramoIndex];
-  const startRow = document.getElementById('cabinStartRow');
+  const waitingRow = document.getElementById('cabinWaitingRow');
   const row100 = document.getElementById('cabinRow100');
   const distRow = document.getElementById('cabinDistRow');
   const speedRow = document.getElementById('cabinSpeedRow');
@@ -1254,33 +1312,25 @@ function updateCabin() {
   const nextEl = document.getElementById('cabinNext');
   if (!tr) return;
 
-  if (!tr.horaSalida) {
-    startRow.style.display = 'block';
+  function hideAllDataRows() {
+    waitingRow.style.display = 'none';
     row100.style.display = 'none';
     distRow.style.display = 'none';
     speedRow.style.display = 'none';
     changeRow.style.display = 'none';
-    nextEl.textContent = '';
+  }
+
+  if (!tr.horaSalida) {
+    hideAllDataRows();
+    nextEl.textContent = t('cabinNoStartSet');
     cabinPrevRemainingSec = null;
     return;
   }
-  startRow.style.display = 'none';
-  row100.style.display = 'flex';
-  distRow.style.display = 'block';
-  speedRow.style.display = 'flex';
-  changeRow.style.display = 'flex';
 
   const segs = parseSegmentos(tr.texto, tr.unidad);
   if (segs.length === 0) {
-    document.getElementById('cabinDist').textContent = '--';
-    document.getElementById('cabinVel').textContent = '--';
-    document.getElementById('cabinVelNext').textContent = '--';
-    document.getElementById('cabinVelNextParen').textContent = '';
-    document.getElementById('cabinCountdown100').textContent = '--:--:--';
-    document.getElementById('cabinTargetTime100').textContent = '--:--:--';
-    document.getElementById('cabinDistRemaining').textContent = '--';
-    document.getElementById('cabinCountdownChange').textContent = '--:--:--';
-    nextEl.textContent = '';
+    hideAllDataRows();
+    nextEl.textContent = t('cabinNoTramos');
     cabinPrevRemainingSec = null;
     return;
   }
@@ -1289,7 +1339,26 @@ function updateCabin() {
   const startSeconds = (p[0] || 0) * 3600 + (p[1] || 0) * 60 + (p[2] || 0);
   const nowSeconds = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
   let elapsed = nowSeconds - startSeconds;
-  if (elapsed < 0) elapsed += 24 * 3600;
+  // If the start time looks like it was earlier today but we've rolled past midnight,
+  // treat it as already started rather than "12+ hours in the future".
+  if (elapsed < -12 * 3600) elapsed += 24 * 3600;
+
+  if (elapsed < 0) {
+    // Scheduled to start later — show a countdown to the start instead of stage data.
+    hideAllDataRows();
+    waitingRow.style.display = 'block';
+    nextEl.textContent = '';
+    document.getElementById('cabinWaitingCountdown').textContent = formatClockFromSeconds(-elapsed).replace(/^00:/, '');
+    document.getElementById('cabinWaitingHint').textContent = t('cabinWaitingHint', tr.horaSalida);
+    cabinPrevRemainingSec = null;
+    return;
+  }
+
+  waitingRow.style.display = 'none';
+  row100.style.display = 'flex';
+  distRow.style.display = 'block';
+  speedRow.style.display = 'flex';
+  changeRow.style.display = 'flex';
 
   let cumTimeAtStart = [];
   let acc = 0;
